@@ -27,12 +27,13 @@ The old site is preserved on the `al-folio-archive` branch.
 
 ## Read these when relevant
 
-| Doc                      | When                                                     |
-| ------------------------ | -------------------------------------------------------- |
-| `docs/adding-content.md` | Adding a post, note, project or talk; front matter; maths |
-| `docs/deploying.md`      | Anything about publishing, CI, or a failing deploy        |
-| `docs/decisions.md`      | Before suggesting a library, framework, theme or rewrite  |
-| `docs/not-built-yet.md`  | Before assuming an empty section is a bug                |
+| Doc                       | When                                                      |
+| ------------------------- | --------------------------------------------------------- |
+| `docs/adding-content.md`  | Adding a post, note, project or talk; front matter; maths  |
+| `docs/deploying.md`       | Anything about publishing, CI, or a failing deploy         |
+| `docs/decisions.md`       | Before suggesting a library, framework, theme or rewrite   |
+| `docs/not-built-yet.md`   | Before assuming an empty section is a bug                  |
+| `docs/animated-mascot.md` | Any illustration in the page corner, or an animated mascot |
 
 ## Layout
 

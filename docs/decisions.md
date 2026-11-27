@@ -129,3 +129,42 @@ explanation.
 **Consequence:** Don't add a charting or animation library. Interactive figures
 are self-contained: one `<canvas>` and one script per figure, touching nothing
 else, so a broken figure can't break the site.
+
+---
+
+## 2026-11-27 — An animated mascot: deferred, not rejected
+
+**Decided:** The home page keeps the profile photo. No mascot for now.
+
+**Why:** The reference site (alexwang.ai) has a painted kea that blinks, turns
+its head toward the cursor and ruffles its feathers. It is genuinely good and
+worth imitating eventually, but the investigation turned up three things that
+make *now* the wrong time:
+
+- It is ~700 lines of hand-written GLSL and WebGL for the head alone, plus an
+  offline asset pipeline that isn't published anywhere. Realistically 4–8 weeks
+  of evenings. There are easier wins on this site first.
+- The panda image to hand is wrong for it on the merits, not the effort: its
+  eyes are dark pupils inside black patches (~3px on screen, nothing to blink),
+  a paw and bamboo stalk cross in front of its muzzle, and because it is
+  *biting* the stalk its head cannot turn far without the pose breaking. Fur
+  also can't be segmented the way feathers can, so the ruffling technique
+  doesn't carry over at all.
+- A panda alone in the corner, with no connection to anything else on the page,
+  looked arbitrary.
+
+**Rejected:**
+
+- **Shipping the static panda anyway** — built on a branch, looked fine
+  technically, but a decorative animal with no reason to be there is worse than
+  a photo of the author. Commit `e796f2a`, branch deleted.
+- **Copying the kea's assets and attributing them** — the site is
+  `© 2026 Alex Wang` with no licence. Attribution prevents plagiarism; it does
+  not grant permission. The rig is also hard-coded to that painting's pixel
+  coordinates, so it could only ever display his bird, not another animal.
+
+**When it's picked up again:** read `animated-mascot.md` first. It has the
+teardown of how the kea works, the measurements, the checklist for choosing an
+image that will actually work, and the cheap 2D route that gets most of the
+effect for a fraction of the cost. The expensive mistake is choosing the
+picture badly, and that happens before any code is written.
