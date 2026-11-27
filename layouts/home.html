@@ -4,12 +4,16 @@
      ============================================================ */}}
 
 {{ define "main" }}
-  {{ with site.Params.profileImage }}
-    <img class="profile" src="{{ . | relURL }}" alt="{{ site.Title }}" />
-  {{ end }}
-
   <section class="intro">
     <h2>About</h2>
+
+    {{/* The photo lives inside this section, below the heading, so the
+         paragraphs from _index.md wrap around it. See `.profile` in
+         main.css — it floats left. */}}
+    {{ with site.Params.profileImage }}
+      <img class="profile" src="{{ . | relURL }}" alt="{{ site.Title }}" />
+    {{ end }}
+
     {{ .Content }}
 
     {{ with site.Params.links }}

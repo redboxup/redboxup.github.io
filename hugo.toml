@@ -22,9 +22,11 @@ disableKinds = ["taxonomy", "term"]
 
   # Links shown under your intro on the home page.
   # Add, remove or reorder freely — each block is one link.
-  [[params.links]]
-    name = "GitHub"
-    url = "https://github.com/redboxup"
+  # Nothing is listed, so the links row doesn't render at all.
+  # Uncomment a block to bring it back.
+  # [[params.links]]
+  #   name = "GitHub"
+  #   url = "https://github.com/redboxup"
 
   # Uncomment to show your email publicly (spam bots do scrape these):
   # [[params.links]]
