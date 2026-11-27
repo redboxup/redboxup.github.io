@@ -1,0 +1,131 @@
+# Decisions
+
+Why this site is built the way it is. The point of this file is so that nobody —
+agent or human — has to re-open settled questions, or "improves" the site by
+undoing a deliberate choice.
+
+Newest last. Add an entry when a real alternative was rejected.
+
+---
+
+## 2026-11-27 — Hugo, replacing al-folio
+
+**Decided:** Hugo, with hand-written layouts and no theme.
+
+**Why:** The site was al-folio v1.x — about 15 Ruby gems, a plugin ecosystem,
+Docker config, 20 CI workflows and a style-contract gate, serving three
+paragraphs of content. Unmaintainable by someone new to web development, and
+most of it was unused. Hugo is a single binary with no dependency chain, and the
+reference site this one is modelled on (alexwang.ai) is also Hugo, so the target
+look is achievable.
+
+**Rejected:**
+
+- **Stripped-down Jekyll** — would keep native GitHub Pages builds, but also the
+  Ruby/bundler toolchain that caused the original problem.
+- **Plain hand-written HTML** — nothing to learn, but every post means copying a
+  page by hand and there's no automatic index. Wrong for a site with notes.
+- **Quarto** — Python-native with presentations built in, genuinely tempting
+  given the author's Python background, but a large opaque toolchain with strong
+  design opinions that resist a custom minimal look.
+- **Astro** — good, but Node plus a component model is more machinery than
+  wanted.
+
+**Cost accepted:** GitHub Pages doesn't build Hugo natively, so deployment needs
+a workflow file. Written once; see `deploying.md`.
+
+---
+
+## 2026-11-27 — No CSS framework, no theme
+
+**Decided:** One hand-written file, `assets/css/main.css`, with the colour and
+type values as custom properties in `:root`.
+
+**Why:** The whole point is that the author can read and change every line. A
+framework means learning its abstractions instead of learning CSS, and a theme
+means the design is someone else's to change.
+
+**Consequence:** Don't add Tailwind, Bootstrap, or a Hugo theme. If a change
+needs styling, it goes in `main.css`. If it seems to need a framework, it
+doesn't.
+
+---
+
+## 2026-11-27 — One font, not two
+
+**Decided:** Newsreader for everything, at weights 400 and 600 plus italic.
+
+**Why:** The reference site pairs Cormorant Garamond with Newsreader. One family
+is simpler, loads faster, and is arguably cleaner. The accent colour is a deep
+teal rather than that site's deep red, so this isn't a clone.
+
+**Reversible:** Add the second family to the font link in `layouts/baseof.html`
+and set `--font-heading` in `main.css`. Not a structural decision.
+
+---
+
+## 2026-11-27 — Keep the old site on a branch
+
+**Decided:** The al-folio site is preserved intact on the `al-folio-archive`
+branch, on GitHub as well as locally. `main` was cleared and rebuilt.
+
+**Why:** 170 files were deleted in one commit. That's correct and intentional,
+not an accident — anything needed is recoverable with
+`git show al-folio-archive:path/to/file`.
+
+**Note:** Don't try to merge that branch back. It's a snapshot, not a line of
+development.
+
+---
+
+## 2026-11-27 — reveal.js for slides, not React
+
+**Decided:** Presentations will be PDFs for now, and reveal.js loaded from a CDN
+when HTML decks are wanted. Not a React-based deck framework.
+
+**Why:** React slides were considered seriously. The *integration* is trivial —
+a built deck is static files, dropped in `static/slides/<name>/`, and Hugo copies
+it verbatim; the only wrinkle is setting the bundler's `base` path so assets
+resolve from a subfolder. The real cost is the toolchain: Node, npm, a bundler,
+JSX, and a few hundred transitive dependencies, permanently, as a second build
+system in a repo whose entire point is being readable. JS toolchains also rot
+faster than documents should.
+
+reveal.js needs no build step at all: one HTML file, slides written as markdown
+inside it, library from a CDN. It covers both motives for wanting React —
+composing slides from pieces, and running live figures in a talk — because a
+reveal.js slide is just HTML, so a `<canvas>` figure drops straight in.
+
+**Rejected:**
+
+- **Spectacle** (React, v10.2.4, actively maintained) — the genuine React
+  option. Kept in reserve: if one future deck really needs existing React
+  components, it can be added *for that deck only*, in its own folder. Adopting
+  it later costs exactly the same as adopting it now, so there's no reason to pay
+  early.
+- **Slidev** (v53.2.0, very actively maintained) — arguably the best markdown
+  deck tool going, but Vue rather than React and still a full Node toolchain.
+- **mdx-deck** — unmaintained since January 2023. Most "React slides" tutorials
+  still point at it. Avoid.
+
+**Escape hatch:** any deck can `<iframe>` an interactive figure hosted elsewhere
+on this site, which decouples the figure from the deck's framework entirely.
+
+---
+
+## 2026-11-27 — Animated explanations: Python first, canvas later
+
+**Decided:** Explanatory animations will be made in Python (Manim or matplotlib
+animation) and embedded as video. Hand-written `<canvas>` JavaScript for figures
+that genuinely need the reader to interact.
+
+**Why:** The author is fluent in Python and new to JavaScript, so Python gets
+publishable results immediately with no dependency on an agent. The reference
+site's interactive figures turn out to be bespoke vanilla JS on a `<canvas>` —
+`/js/rl-walks.js` is 299 lines with no library at all — so there is no framework
+to adopt here, and no shortcut either. Each figure is written for one
+explanation.
+
+**Consequence:** Don't add a charting or animation library. Interactive figures
+are self-contained: one `<canvas>` and one script per figure, touching nothing
+else, so a broken figure can't break the site.

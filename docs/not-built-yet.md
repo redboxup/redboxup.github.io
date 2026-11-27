@@ -1,0 +1,59 @@
+# Not built yet
+
+What's deliberately missing, so nobody mistakes an empty section for a bug.
+Delete an item when it's done — this file should shrink, not grow.
+
+## Content
+
+- **Real posts.** `content/posts/hello.md` is a feature demo, not a post. Delete
+  it once something real is published.
+- **Projects.** `content/projects/` has only its index page. Nothing in it yet.
+- **Talks.** `content/talks/` is empty. The first one needs a deck in
+  `static/slides/`; see `adding-content.md`.
+- **Notes.** Empty.
+
+## A CV page
+
+Not started. The old al-folio config held real data worth reusing, recoverable
+with:
+
+```bash
+git show al-folio-archive:_data/cv.yml
+```
+
+**Caution:** only the `Education` section in that file is real —
+
+- IISc Bangalore, M.Tech. (Research), Computational & Data Sciences, 2023–2026
+- IIT Hyderabad, M.Sc. Physics, 2021–2023
+- Delhi University, B.Sc. Physics, 2018–2021
+
+The `Experience` section is still al-folio's Albert Einstein placeholder text
+(Princeton, Caltech, Kaiser Wilhelm Institute). It must be replaced by hand, not
+migrated.
+
+Likely shape: a single `content/cv.md` written as plain markdown, plus a nav
+entry in `hugo.toml`. No special layout needed. A PDF in `static/` can be linked
+from it.
+
+## A slides template
+
+reveal.js, decided but not set up (see `decisions.md`). Intended shape: one
+self-contained HTML file in `static/slides/<deck-name>/index.html`, loading
+reveal.js from a CDN, slides written as markdown inside it. No build step.
+
+Until then, decks go up as PDFs, which already work.
+
+## Interactive figures
+
+None yet. The plan is Python-rendered video first, hand-written `<canvas>` for
+figures that need interaction. See `decisions.md`.
+
+## Site odds and ends
+
+- **No `favicon`.** The browser tab shows a default icon.
+- **No social preview image.** Links to the site in chat apps won't show a card.
+  Needs an `og:image` meta tag and an image in `static/`.
+- **The author's email is not published.** There's a commented-out block in
+  `hugo.toml` under `params.links` if that changes.
+- **Action versions in `deploy.yml`** emit a Node 20 deprecation warning. Builds
+  fine; see `deploying.md`.

@@ -1,0 +1,109 @@
+# Adding content
+
+Every page on this site is one markdown file in `content/`. Pick the folder,
+create a file, write markdown, push. There is no registration step and no index
+to update — Hugo finds the file and lists it automatically.
+
+## Which folder
+
+| Folder              | For                                        | Label shown in lists |
+| ------------------- | ------------------------------------------ | -------------------- |
+| `content/posts/`    | Long-form writing, explanations            | `essay`              |
+| `content/notes/`    | Short pieces — a thing worked out or stuck | `note`               |
+| `content/projects/` | Things built                               | `project`            |
+| `content/talks/`    | Presentations, with slides attached        | `talk`               |
+
+All four appear merged, newest first, on the home page. Each also has its own
+index page at `/posts/`, `/notes/`, etc.
+
+## Front matter
+
+The block between `---` lines at the top of a file. Only `title` and `date` are
+required.
+
+```yaml
+---
+title: "What attention is actually doing"
+date: 2026-11-27
+blurb: "The one-line description shown under the title in lists."
+math: true # loads MathJax on this page only
+draft: true # built locally, excluded from the live site
+---
+```
+
+Extra keys for specific cases:
+
+| Key         | Effect                                                                 |
+| ----------- | ---------------------------------------------------------------------- |
+| `slides:`   | Adds a "Slides →" button. Use `/slides/my-deck.pdf`                    |
+| `code:`     | Adds a "Code →" button. Use a full GitHub URL                          |
+| `external:` | Lists the entry but links somewhere else entirely, e.g. a company blog |
+
+`external:` is for work published elsewhere that you still want on your
+timeline. The entry appears in the list and the title links straight out; no
+page is created on this site.
+
+## Adding a blog post
+
+1. Create `content/posts/some-slug.md`. The filename becomes the URL, so use
+   lowercase words with hyphens — it ends up at `/posts/some-slug/`.
+2. Add front matter with `title`, `date` and a `blurb`.
+3. Write markdown below it.
+4. Check it at <http://localhost:1313> (`hugo server` if not already running).
+5. Commit and push. Live in about a minute.
+
+`content/posts/hello.md` is a working example of every feature — math, code
+blocks, headings, quotes. Copy it as a starting point, or delete it once real
+posts exist.
+
+## Adding a talk with slides
+
+1. Put the deck in `static/slides/`. A PDF is fine and needs nothing else:
+   `static/slides/attention-talk.pdf` is served at `/slides/attention-talk.pdf`.
+2. Create `content/talks/attention-talk.md`:
+
+   ```yaml
+   ---
+   title: "Attention, from scratch"
+   date: 2026-11-27
+   blurb: "Talk given at IISc"
+   slides: /slides/attention-talk.pdf
+   ---
+   ```
+
+3. Write a paragraph of context below the front matter — what the talk covered,
+   who it was for. The page is worth more than a bare download link.
+
+For HTML decks (reveal.js) the same thing applies, except the deck is a folder:
+`static/slides/attention-talk/index.html`, and `slides:` points at
+`/slides/attention-talk/`. Hugo copies everything under `static/` to the site
+untouched, so a self-contained deck needs no integration.
+
+## Images
+
+Put the file in `static/images/`, reference it with a path from the site root:
+
+```markdown
+![A caption](/images/diagram.png)
+```
+
+Images in a post are centred and capped to the text column by the CSS. For a
+caption, use an HTML `<figure>` — raw HTML is enabled in markdown.
+
+## Maths
+
+Set `math: true` in the page's front matter, then write `$inline$` and
+`$$display$$`. MathJax loads only on pages that ask for it, so pages without
+maths stay fast.
+
+## Drafts
+
+`draft: true` keeps a page off the live site. `hugo server` shows drafts by
+default, so you can work on something for weeks without publishing it. Remove
+the line to publish.
+
+## What not to do
+
+- Don't edit anything in `public/` — it's generated output, wiped on each build.
+- Don't add a `layouts/` file for one post. If a post needs something unusual,
+  put the HTML inline in the markdown file.

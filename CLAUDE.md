@@ -6,51 +6,55 @@ Instructions for Claude Code when working in this repository.
 
 My personal site: a deliberately minimal Hugo site, hand-written, no theme.
 It replaced an al-folio Jekyll install, which was far too much machinery.
-The old site is preserved on the `al-folio-archive` git branch.
+The old site is preserved on the `al-folio-archive` branch.
 
 ## Hard rules
 
-- **Keep it small.** The whole site is ~8 files. If a change would add a build
-  step, a framework, a theme, an npm package or a Ruby gem, don't — propose it
-  first and say what it costs. Twenty lines of plain CSS or vanilla JS beats a
-  dependency.
-- **No CSS frameworks.** All styling goes in `assets/css/main.css`, which is
-  one readable file with the colour and type "dials" at the top in `:root`.
+- **Keep it small.** The whole site is ~8 source files. If a change would add a
+  build step, a framework, a theme, an npm package or a Ruby gem, don't —
+  propose it first and say what it costs. Twenty lines of plain CSS or vanilla
+  JS beats a dependency.
+- **No CSS frameworks, no Hugo themes.** All styling goes in
+  `assets/css/main.css`, which is one readable file with the colour and type
+  dials at the top in `:root`.
 - **Explain changes in plain language.** I'm new to web development. When you
   touch a template, say what the file does and why the change works. Don't
   assume I know HTML/CSS/Hugo conventions.
 - **Don't refactor what I didn't ask about.** Small reviewable steps.
+- **Read `docs/decisions.md` before proposing anything structural.** Several
+  obvious-looking suggestions have already been considered and rejected on
+  purpose, with reasons.
 
-## The layout of it
+## Read these when relevant
+
+| Doc                      | When                                                     |
+| ------------------------ | -------------------------------------------------------- |
+| `docs/adding-content.md` | Adding a post, note, project or talk; front matter; maths |
+| `docs/deploying.md`      | Anything about publishing, CI, or a failing deploy        |
+| `docs/decisions.md`      | Before suggesting a library, framework, theme or rewrite  |
+| `docs/not-built-yet.md`  | Before assuming an empty section is a bug                |
+
+## Layout
 
 ```
 hugo.toml            site config: title, nav menu, links, markdown settings
-content/
-  _index.md          the home page intro text
-  posts/             long-form writing
-  notes/             short notes
-  projects/          projects
-  talks/             presentations
-layouts/
-  baseof.html        the HTML shell every page sits inside
-  home.html          the home page
-  list.html          a section index (/posts/, /notes/, ...)
-  single.html        one post/note/project/talk
+content/             the pages, as markdown — see docs/adding-content.md
+layouts/             baseof, home, list, single — ~150 lines of templates total
 assets/css/main.css  the entire visual design
 static/images/       pictures, served at /images/...
-static/slides/       presentation PDFs, served at /slides/...
+static/slides/       presentation decks, served at /slides/...
 ```
 
-Front matter a page can use: `title`, `date`, `blurb` (grey one-liner in
-lists), `math: true` (loads MathJax), `external:` (list links elsewhere),
-`slides:` and `code:` (buttons on a single page).
+`public/` is generated output. Never edit it, never commit it.
 
 ## Commands
 
 ```bash
-hugo server     # dev server at http://localhost:1313, live-reloads
-hugo            # build into public/ (generated, gitignored)
+hugo server     # dev server at http://localhost:1313, live-reloads, shows drafts
+hugo            # production build into public/
 ```
+
+Deploy is `git push` to `main`. See `docs/deploying.md`.
 
 ## Writing style for site content
 
