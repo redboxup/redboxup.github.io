@@ -1,0 +1,26 @@
+{{/* ============================================================
+     One post, note, project or talk.
+     ============================================================ */}}
+
+{{ define "main" }}
+  <article class="page">
+    <header class="page-header">
+      <h1>{{ .Title }}</h1>
+      <p class="page-meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+        {{ with .Params.blurb }}<span class="page-blurb">{{ . }}</span>{{ end }}
+      </p>
+
+      {{/* Optional buttons. Put `slides: /slides/my-deck.pdf` or
+           `code: https://github.com/...` in the front matter to show these. */}}
+      {{ if or .Params.slides .Params.code }}
+        <p class="page-actions">
+          {{ with .Params.slides }}<a href="{{ . | relURL }}">Slides →</a>{{ end }}
+          {{ with .Params.code }}<a href="{{ . }}">Code →</a>{{ end }}
+        </p>
+      {{ end }}
+    </header>
+
+    {{ .Content }}
+  </article>
+{{ end }}

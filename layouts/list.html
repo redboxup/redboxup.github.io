@@ -1,0 +1,28 @@
+{{/* ============================================================
+     A section index: /posts/, /notes/, /projects/, /talks/
+     ============================================================ */}}
+
+{{ define "main" }}
+  <article class="page">
+    <h1>{{ .Title }}</h1>
+
+    {{/* Any text written in that section's _index.md shows up here. */}}
+    {{ with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
+
+    {{ with .Pages }}
+      <section class="archive">
+        {{ range . }}
+          <article class="entry">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+            <div class="entry-body">
+              <h3><a href="{{ .Params.external | default .RelPermalink }}">{{ .Title }}</a></h3>
+              {{ with .Params.blurb }}<p>{{ . }}</p>{{ end }}
+            </div>
+          </article>
+        {{ end }}
+      </section>
+    {{ else }}
+      <p class="muted">Nothing here yet.</p>
+    {{ end }}
+  </article>
+{{ end }}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="{{ site.LanguageCode | default "en" }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {{/* Page title: just the site name on the home page, "Page · Site" elsewhere. */}}
+    <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+
+    <meta name="description" content="{{ .Description | default site.Params.description }}" />
+
+    {{/* One font family, two weights plus italic. Fewer files = faster page. */}}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+
+    {{/* Our stylesheet. `fingerprint` adds a hash to the filename so that when
+         you edit the CSS, browsers fetch the new version instead of a cached one. */}}
+    {{ with resources.Get "css/main.css" | fingerprint }}
+      <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" />
+    {{ end }}
+
+    {{/* RSS feed, so people can subscribe. */}}
+    {{ with .OutputFormats.Get "rss" }}
+      <link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}" />
+    {{ end }}
+
+    {{/* MathJax loads ONLY on pages with `math: true` in their front matter. */}}
+    {{ if .Params.math }}
+      <script>
+        window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+      </script>
+      <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    {{ end }}
+  </head>
+
+  <body>
+    <header class="site-header">
+      <a class="site-name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+      <nav class="site-nav">
+        {{ range site.Menus.main }}
+          <a href="{{ .URL | relURL }}">{{ .Name }}</a>
+        {{ end }}
+      </nav>
+    </header>
+
+    {{/* Each page template fills in this "main" block. */}}
+    <main>
+      {{ block "main" . }}{{ end }}
+    </main>
+
+    <footer class="site-footer">
+      <p>© {{ now.Year }} {{ site.Title }}</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+# ============================================================
+#  Site configuration. Everything global lives here.
+# ============================================================
+
+baseURL = "https://redboxup.github.io/"
+languageCode = "en-us"
+title = "A. S. Anudeep"
+
+# Build a sitemap and robots.txt automatically (helps search engines).
+enableRobotsTXT = true
+
+# Hide the "powered by Hugo" generator tag.
+disableKinds = ["taxonomy", "term"]
+
+# ------------------------------------------------------------
+#  Your details. Used by the templates in layouts/.
+# ------------------------------------------------------------
+[params]
+  description = "Computational & data sciences, machine learning, and physics. Notes, projects and writing by A. S. Anudeep."
+  profileImage = "/images/profile.jpg"
+  location = "New Delhi, India"
+
+  # Links shown under your intro on the home page.
+  # Add, remove or reorder freely — each block is one link.
+  [[params.links]]
+    name = "GitHub"
+    url = "https://github.com/redboxup"
+
+  # Uncomment to show your email publicly (spam bots do scrape these):
+  # [[params.links]]
+  #   name = "Email"
+  #   url = "mailto:you@example.com"
+
+  # [[params.links]]
+  #   name = "Google Scholar"
+  #   url = "https://scholar.google.com/citations?user=YOUR_ID"
+
+  # [[params.links]]
+  #   name = "LinkedIn"
+  #   url = "https://linkedin.com/in/your-handle"
+
+# ------------------------------------------------------------
+#  The navigation bar at the top of every page.
+#  `weight` controls the order (smaller = further left).
+# ------------------------------------------------------------
+[menus]
+  [[menus.main]]
+    name = "Posts"
+    url = "/posts/"
+    weight = 1
+  [[menus.main]]
+    name = "Notes"
+    url = "/notes/"
+    weight = 2
+  [[menus.main]]
+    name = "Projects"
+    url = "/projects/"
+    weight = 3
+  [[menus.main]]
+    name = "Talks"
+    url = "/talks/"
+    weight = 4
+
+# ------------------------------------------------------------
+#  Markdown settings.
+# ------------------------------------------------------------
+[markup]
+  [markup.goldmark.renderer]
+    # Allow raw HTML inside markdown files. Needed to embed
+    # videos, <canvas> figures, and custom bits in a post.
+    unsafe = true
+
+  [markup.goldmark.extensions.passthrough]
+    # Leave LaTeX math untouched so MathJax can render it.
+    # Write $inline math$ and $$display math$$ in your posts,
+    # and put `math: true` in that post's front matter.
+    enable = true
+    [markup.goldmark.extensions.passthrough.delimiters]
+      block = [['\[', '\]'], ['$$', '$$']]
+      inline = [['\(', '\)'], ['$', '$']]
+
+  [markup.highlight]
+    # Syntax highlighting for code blocks.
+    style = "bw"          # understated, fits the paper look
+    noClasses = true
+    lineNos = false

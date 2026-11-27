@@ -1,0 +1,352 @@
+/* ============================================================
+   main.css — the entire look of the site is in this one file.
+
+   Read it top to bottom; it is short on purpose. The values in
+   :root below are the "dials" — change one and the whole site
+   changes with it.
+   ============================================================ */
+
+:root {
+  /* --- colours ------------------------------------------- */
+  --paper: #f7f5f0; /* page background: warm off-white  */
+  --ink: #26262a; /* body text: near-black, not pure  */
+  --muted: #76767c; /* dates, captions, side notes      */
+  --accent: #17616b; /* links                            */
+  --line: rgba(38, 38, 42, 0.14); /* hairline rules      */
+
+  /* --- type --------------------------------------------- */
+  --body: "Newsreader", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* --- measurements ------------------------------------- */
+  --measure: 65ch; /* max width of a line of text. The single
+                      most important value for readability. */
+  --gutter: 1.5rem; /* space from the screen edge on phones  */
+}
+
+/* --- the bare minimum of resets ------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 3.5rem var(--gutter) 4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-optical-sizing: auto;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Everything lives in one narrow centred column.
+   `main` and `header` and `footer` all share the same width. */
+.site-header,
+main,
+.site-footer {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+/* --- links ---------------------------------------------- */
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:hover {
+  text-decoration: none;
+}
+
+/* --- header and nav ------------------------------------- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.site-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.95rem;
+}
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: var(--accent);
+}
+
+/* --- headings ------------------------------------------- */
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.9rem;
+  margin: 0 0 0.5rem;
+}
+
+/* Section headings on the home page: small, quiet, with a rule
+   underneath. This is what makes the page feel calm. */
+.intro h2,
+.archive h2 {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 1.5rem;
+}
+
+/* --- home page: photo and intro ------------------------- */
+.profile {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 0 2.5rem;
+  border-radius: 2px;
+}
+
+.intro p {
+  margin: 0 0 1.1rem;
+}
+
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.95rem;
+  margin-top: 1.5rem !important;
+}
+
+/* --- the list of entries -------------------------------- */
+.archive {
+  margin-top: 3.5rem;
+}
+
+.archive h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.rss {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+/* One row = a date in the left column, the title and blurb on
+   the right. On narrow screens they stack (see the media query). */
+.entry {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0 1.5rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.entry:last-child {
+  border-bottom: none;
+}
+
+.entry time {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.15rem;
+}
+
+.entry h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+}
+.entry h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.entry h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.entry p {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+/* The little "essay" / "note" / "talk" tag next to a title. */
+.kind {
+  margin-left: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  vertical-align: 0.1em;
+}
+
+/* --- a single page or post ------------------------------ */
+.page-header {
+  margin-bottom: 2.5rem;
+}
+
+.page-meta {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.page-blurb::before {
+  content: " · ";
+}
+
+.page-actions {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  display: flex;
+  gap: 1.25rem;
+}
+
+.page h2 {
+  font-size: 1.35rem;
+  margin: 2.5rem 0 0.75rem;
+}
+.page h3 {
+  font-size: 1.1rem;
+  margin: 2rem 0 0.5rem;
+}
+
+.page p {
+  margin: 0 0 1.25rem;
+}
+
+/* Images and figures in a post may breathe past the text column
+   slightly; they stay inside it on small screens. */
+.page img,
+.page video,
+.page canvas,
+.page svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2rem auto;
+}
+
+figure {
+  margin: 2rem 0;
+}
+figcaption {
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 0.75rem;
+}
+
+blockquote {
+  margin: 2rem 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* --- code ----------------------------------------------- */
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+code {
+  background: rgba(38, 38, 42, 0.06);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+pre {
+  background: rgba(38, 38, 42, 0.05);
+  padding: 1rem 1.25rem;
+  border-radius: 4px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  padding: 0;
+}
+
+/* --- tables --------------------------------------------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-size: 0.95rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-weight: 600;
+}
+
+/* --- footer --------------------------------------------- */
+.site-footer {
+  margin-top: 5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.site-footer p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* --- phones --------------------------------------------- */
+@media (max-width: 36rem) {
+  body {
+    padding-top: 2.5rem;
+    font-size: 1.0625rem;
+  }
+
+  /* Stack the date above the title instead of beside it. */
+  .entry {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+  .entry time {
+    padding-top: 0;
+    font-size: 0.85rem;
+  }
+}

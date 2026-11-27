@@ -1,0 +1,55 @@
+{{/* ============================================================
+     The home page.
+     Its text comes from content/_index.md
+     ============================================================ */}}
+
+{{ define "main" }}
+  {{ with site.Params.profileImage }}
+    <img class="profile" src="{{ . | relURL }}" alt="{{ site.Title }}" />
+  {{ end }}
+
+  <section class="intro">
+    <h2>About</h2>
+    {{ .Content }}
+
+    {{ with site.Params.links }}
+      <p class="intro-links">
+        {{ range . }}
+          <a href="{{ .url }}">{{ .name }}</a>
+        {{ end }}
+      </p>
+    {{ end }}
+  </section>
+
+  {{/* ----------------------------------------------------------
+       One merged list of everything, newest first.
+       `site.RegularPages` is already sorted newest-first by date.
+       ---------------------------------------------------------- */}}
+  {{ $sections := slice "posts" "notes" "projects" "talks" }}
+  {{ $kinds := dict "posts" "essay" "notes" "note" "projects" "project" "talks" "talk" }}
+  {{ $entries := where site.RegularPages "Type" "in" $sections }}
+
+  {{ with $entries }}
+    <section class="archive">
+      <h2>
+        Writing &amp; work
+        {{ with $.OutputFormats.Get "rss" }}<a class="rss" href="{{ .RelPermalink }}">RSS</a>{{ end }}
+      </h2>
+
+      {{ range . }}
+        <article class="entry">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+          <div class="entry-body">
+            <h3>
+              {{/* If the page has an `external:` link in its front matter,
+                   point at that instead of at a page on this site. */}}
+              <a href="{{ .Params.external | default .RelPermalink }}">{{ .Title }}</a>
+              <span class="kind">{{ index $kinds .Type }}</span>
+            </h3>
+            {{ with .Params.blurb }}<p>{{ . }}</p>{{ end }}
+          </div>
+        </article>
+      {{ end }}
+    </section>
+  {{ end }}
+{{ end }}
