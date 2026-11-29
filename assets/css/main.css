@@ -423,34 +423,6 @@ th {
   font-size: 0.85rem;
 }
 
-/* --- the note list on a subject page --------------------- */
-.note-list {
-  margin-top: 2.5rem;
-  border-top: 1px solid var(--line);
-}
-.note-entry {
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.note-entry h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-.note-entry h3 a {
-  color: var(--ink);
-  text-decoration: none;
-}
-.note-entry h3 a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.note-entry p {
-  margin: 0.2rem 0 0;
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-
 /* The `kind` tag sits first in a note's meta line, so it needs
    no space before it (unlike in a list, where a title precedes). */
 .page-meta .kind {

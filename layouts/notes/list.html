@@ -47,27 +47,12 @@
       <article class="page">
         <h1>{{ .Title }}</h1>
 
-        {{/* Whatever you write in this folder's _index.md. This is
-             the place for the reading order in prose — the sidebar
-             is only for jumping around. */}}
+        {{/* Whatever you write in this folder's _index.md, and that is
+             all this page is. The notes themselves are listed once, in
+             the sidebar — repeating them here was the same set of links
+             twice on one screen. So this is the place for the reading
+             order in prose: what to read in what sequence, and why. */}}
         {{ with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
-
-        {{/* The notes again, with their blurbs. The sidebar has no
-             room for blurbs, so this is the overview. No dates — a
-             note is reference material, not news. */}}
-        {{ with .RegularPages.ByWeight }}
-          <section class="note-list">
-            {{ range . }}
-              <article class="note-entry">
-                <h3>
-                  <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-                  {{ with .Params.kind }}<span class="kind">{{ . }}</span>{{ end }}
-                </h3>
-                {{ with .Params.blurb }}<p>{{ . }}</p>{{ end }}
-              </article>
-            {{ end }}
-          </section>
-        {{ end }}
       </article>
     </div>
 

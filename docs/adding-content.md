@@ -149,6 +149,12 @@ title. Its real job is telling you which internal shape to expect: an
 follows the six steps. Keeping those shapes consistent is what makes the notes
 fast to revise.
 
+`blurb` behaves differently here than elsewhere on the site. In `posts/` and
+`talks/` it's the line shown under the title in a list; a note is never listed
+with its blurb, because the sidebar is the only list and has no room for one.
+So a note's blurb appears on the note's own page and nowhere else. Still worth
+writing — it's the one-line summary you read before deciding to open the note.
+
 `confidence` is for your benefit when deciding what to re-read. Nothing in the
 templates uses it yet.
 
