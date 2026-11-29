@@ -22,6 +22,14 @@
   --measure: 65ch; /* max width of a line of text. The single
                       most important value for readability. */
   --gutter: 1.5rem; /* space from the screen edge on phones  */
+
+  /* The contents list that hangs in the left margin on note
+     pages. These two values are used to pull the grid left by
+     exactly their combined width, which is what keeps the text
+     column sitting where it does on every other page. Change
+     them together or not at all. */
+  --aside: 13rem; /* width of the contents list          */
+  --aside-gap: 2.5rem; /* space between it and the text  */
 }
 
 /* --- the bare minimum of resets ------------------------- */
@@ -372,5 +380,180 @@ th {
   .entry time {
     padding-top: 0;
     font-size: 0.85rem;
+  }
+}
+
+/* ============================================================
+   NOTES
+
+   Two bits of layout: the subject cards on /notes/, and the
+   contents list that hangs in the left margin of a subject page
+   or a note.
+   ============================================================ */
+
+/* --- the subject cards on /notes/ ------------------------ */
+.subject-list {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.subject {
+  display: block;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.subject h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.subject:hover h2 {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.subject p {
+  margin: 0.3rem 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.subject p.subject-count {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+}
+
+/* --- the note list on a subject page --------------------- */
+.note-list {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.note-entry {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.note-entry h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.note-entry h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.note-entry h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.note-entry p {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+/* The `kind` tag sits first in a note's meta line, so it needs
+   no space before it (unlike in a list, where a title precedes). */
+.page-meta .kind {
+  margin-left: 0;
+}
+
+/* --- the contents list ----------------------------------- */
+/* Narrow screens first: it is a collapsed <details> strip above
+   the note. The wide-screen version is in the media query below. */
+.note-aside {
+  margin: 0 0 2.5rem;
+  font-size: 0.95rem;
+}
+.note-aside > summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.note-nav-title {
+  margin: 0.9rem 0 0.6rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.note-nav-title a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.note-nav-title a:hover {
+  color: var(--accent);
+}
+
+.note-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note-nav li {
+  margin: 0 0 0.5rem;
+  line-height: 1.35;
+}
+.note-nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.note-nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* The note you are currently reading. */
+.note-nav li.here a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* --- previous / next through the reading order ----------- */
+.note-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+
+/* --- wide screens: hang the list in the left margin ------ */
+/* Below this width there is no room for a margin, so everything
+   above applies unchanged and the list stays a collapsed strip. */
+@media (min-width: 64rem) {
+  /* Pull the grid left by the sidebar's width plus the gap. The
+     grid's second column then lands back exactly on the site's
+     normal centred text column, so a note lines up with a post. */
+  .note-layout {
+    display: grid;
+    grid-template-columns: var(--aside) 1fr;
+    gap: 0 var(--aside-gap);
+    margin-left: calc(-1 * (var(--aside) + var(--aside-gap)));
+  }
+
+  .note-aside {
+    margin: 0;
+    align-self: start; /* don't stretch to the text's height */
+    position: sticky; /* follow the page as you scroll       */
+    top: 2.5rem;
+    padding-right: 1.25rem;
+    border-right: 1px solid var(--line);
+  }
+
+  /* No disclosure triangle when there's room to show the list
+     permanently. The `open` attribute in the template keeps the
+     contents visible once the summary is gone. */
+  .note-aside > summary {
+    display: none;
+  }
+  .note-nav-title {
+    margin-top: 0;
   }
 }

@@ -1,0 +1,59 @@
+{{/* ============================================================
+     One note, e.g. /notes/ml/svm/.
+
+     Almost the same as layouts/single.html, with two differences:
+       - the contents sidebar is alongside it
+       - no date. A note on SVMs is reference material; "Mar 2026"
+         next to it tells you nothing useful.
+     ============================================================ */}}
+
+{{ define "main" }}
+  <div class="note-layout">
+    {{ partial "notes-aside.html" . }}
+
+    <article class="page">
+      <header class="page-header">
+        <h1>{{ .Title }}</h1>
+
+        {{ if or .Params.kind .Params.blurb }}
+          <p class="page-meta">
+            {{ with .Params.kind }}<span class="kind">{{ . }}</span>{{ end }}
+            {{ with .Params.blurb }}<span class="page-blurb">{{ . }}</span>{{ end }}
+          </p>
+        {{ end }}
+
+        {{/* Same optional buttons as a normal page. */}}
+        {{ if or .Params.slides .Params.code }}
+          <p class="page-actions">
+            {{ with .Params.slides }}<a href="{{ . | relURL }}">Slides →</a>{{ end }}
+            {{ with .Params.code }}<a href="{{ . }}">Code →</a>{{ end }}
+          </p>
+        {{ end }}
+      </header>
+
+      {{ .Content }}
+
+      {{/* Previous / next in the subject's reading order, so you can
+           work straight through without going back to the index. */}}
+      {{/* Find this note's position in the reading order, then take
+           the one before and the one after. */}}
+      {{ $siblings := .Parent.RegularPages.ByWeight }}
+      {{ $i := 0 }}
+      {{ range $n, $p := $siblings }}
+        {{ if eq $p.RelPermalink $.RelPermalink }}{{ $i = $n }}{{ end }}
+      {{ end }}
+
+      {{ $prev := false }}
+      {{ $next := false }}
+      {{ if gt $i 0 }}{{ $prev = index $siblings (sub $i 1) }}{{ end }}
+      {{ if lt $i (sub (len $siblings) 1) }}{{ $next = index $siblings (add $i 1) }}{{ end }}
+
+      {{ if or $prev $next }}
+        <nav class="note-pager">
+          <span>{{ with $prev }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}</span>
+          <span>{{ with $next }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}</span>
+        </nav>
+      {{ end }}
+    </article>
+  </div>
+{{ end }}

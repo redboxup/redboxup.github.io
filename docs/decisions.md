@@ -168,3 +168,82 @@ teardown of how the kea works, the measurements, the checklist for choosing an
 image that will actually work, and the cheap 2D route that gets most of the
 effect for a fraction of the cost. The expensive mistake is choosing the
 picture badly, and that happens before any code is written.
+
+---
+
+## 2026-11-29 — Notes: subject-organised revision notes, with a margin sidebar
+
+**Decided:** `content/notes/<subject>/<note>.md`, two levels deep and no
+deeper, with a contents list that hangs in the left margin on wide screens.
+
+**The old `notes/` section is gone.** It was one `_index.md` describing "short
+things I worked out or got stuck on" and never had a single entry. Two kinds of
+note with two meanings of the same word was the worse outcome, so the empty one
+was deleted and the name reused. If short one-off pieces are ever wanted, they
+belong in `posts/` — a post has no minimum length.
+
+**Consequence, and the trap to remember:** `notes` had to be **removed** from
+the `$sections` slice in `layouts/home.html`. That slice is the list of
+sections feeding the home-page timeline, and leaving `notes` in it would list
+every revision note by date on the front page, burying the posts and talks.
+There's a comment on the line saying so. This is the one piece of wiring that
+is not obvious from the folder layout.
+
+**Why not nest under `projects/`:** that folder means "things built" and is
+still empty and waiting for real projects. Taking it over would just move the
+naming problem.
+
+**Why metadata, not folders, for the taxonomy:** SVM, PCA and bias–variance are
+different kinds of thing, and the categories genuinely overlap — PCA is
+dimensionality reduction *and* an eigendecomposition *and* the linear ancestor
+of an autoencoder. Any folder tree forces one parent and makes the others
+unexpressible. So the folder carries only the subject, and `kind:` in front
+matter says what sort of note it is.
+
+**Why metadata, not folders, for the taxonomy:** SVM, PCA and bias–variance are
+different kinds of thing, and the categories genuinely overlap — PCA is
+dimensionality reduction *and* an eigendecomposition *and* the linear ancestor
+of an autoencoder. Any folder tree forces one parent and makes the others
+unexpressible. So the folder carries only the subject, and `kind:` in front
+matter says what sort of note it is.
+
+**Rejected:**
+
+- **A separate GitHub Pages site per subject** (the original proposal). Each
+  site costs ~600 lines of templates, CSS and deploy workflow, so four subjects
+  is ~2,450 lines of infrastructure — four times the current site, in four
+  frameworks — to make writing *easier*. It is also the al-folio failure mode
+  the site was rebuilt to escape. Decisive argument: the most valuable links in
+  the material cross subjects (PCA↔SVD↔autoencoders, backprop↔chain rule),
+  and separate sites turn those into absolute URLs that rot silently, with no
+  shared tag index and no site-wide search.
+- **Different frameworks per subject, for flexibility.** The per-topic needs
+  are real but belong at page level, not site level: `math: true` already loads
+  MathJax per page, and the same pattern covers diagrams. Four frameworks means
+  four sets of conventions and four rot timelines.
+- **Quartz** (Obsidian-style digital garden — free backlinks, graph view,
+  search). Genuinely delivers what a hand-built graph would cost weeks to do.
+  Rejected for now on the same grounds as Astro and Slidev: a Node toolchain.
+  Kept in reserve — if backlinks are genuinely missed after 30–40 notes, it is
+  worth revisiting, as **one** site with its own decision entry.
+- **A graph/backlink view built here.** Needs a JS library, a generated JSON
+  index and a build step. The `## Related` links at the bottom of each note get
+  most of the value for nothing.
+- **Dates on notes.** Deliberately omitted from `notes/single.html`. A
+  note on SVMs is reference material; "Mar 2026" beside it is noise.
+- **Grouped headings in the sidebar.** Hugo can group by a front-matter field,
+  but a note missing that field would silently vanish from the sidebar — a bad
+  trap. The sidebar is a flat list ordered by `weight:`; the grouped reading
+  order is written by hand in each subject's `_index.md`. Storage and reading
+  order stay separate on purpose.
+
+**Cost accepted:**
+
+- Two template files plus one partial, and ~150 lines of CSS. No JavaScript:
+  the sidebar is a `<details>` element, so the narrow-screen collapse is native
+  HTML. One edge case — collapse it on a phone, then widen the window past
+  64rem, and the list stays hidden until reload. Not worth JS to fix.
+- Taxonomies are still off (`disableKinds` in `hugo.toml` includes `taxonomy`),
+  so the `topics:` cross-cutting index discussed alongside this is **not**
+  built. Removing that line and adding a tag template is the obvious next step
+  if the subject folders start feeling too rigid.

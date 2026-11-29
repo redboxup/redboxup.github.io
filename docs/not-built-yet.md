@@ -10,7 +10,17 @@ Delete an item when it's done — this file should shrink, not grow.
 - **Projects.** `content/projects/` has only its index page. Nothing in it yet.
 - **Talks.** No real talk yet. `content/talks/demo-deck.md` is the slide
   template, kept as a draft; see `adding-content.md`.
-- **Notes.** Empty.
+- **Notes.** The structure is built; the collection isn't. Three sample notes
+  exist (`notes/ml/bias-variance`, `notes/ml/svm`,
+  `notes/systems/url-shortener`) to demonstrate the three note shapes —
+  concept, algorithm with a collapsible derivation, and case study. They are
+  real content rather than placeholders, so they can stay, but they were
+  written to show the format. `content/notes/dl/` is an empty subject.
+- **Cross-cutting topic index.** Discussed and not built. `disableKinds` in
+  `hugo.toml` still switches Hugo's taxonomies off, so the `topics:` idea — one
+  page listing every note about kernels regardless of subject folder — doesn't
+  exist. Remove `"taxonomy"` and `"term"` from that line and add a template if
+  the subject folders start feeling too rigid.
 
 ## A CV page
 

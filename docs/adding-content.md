@@ -9,12 +9,17 @@ to update — Hugo finds the file and lists it automatically.
 | Folder              | For                                        | Label shown in lists |
 | ------------------- | ------------------------------------------ | -------------------- |
 | `content/posts/`    | Long-form writing, explanations            | `essay`              |
-| `content/notes/`    | Short pieces — a thing worked out or stuck | `note`               |
+| `content/notes/`    | Revision notes, organised by subject       | — see below          |
 | `content/projects/` | Things built                               | `project`            |
 | `content/talks/`    | Presentations, with slides attached        | `talk`               |
 
-All four appear merged, newest first, on the home page. Each also has its own
-index page at `/posts/`, `/notes/`, etc.
+`posts`, `projects` and `talks` appear merged, newest first, on the home page.
+Each also has its own index page at `/posts/`, `/projects/`, `/talks/`.
+
+`content/notes/` is deliberately different and is **not** on the home page.
+It's reference material organised by subject, not a timeline, so listing it by
+date would bury everything else. It's reachable from the nav bar. See
+"Adding a note" below.
 
 ## Front matter
 
@@ -102,6 +107,90 @@ block, so it matches the site but is not wired to `main.css` — a deck stays
 self-contained and keeps working on its own. If you change the palette in
 `assets/css/main.css`, change it in the deck too.
 
+## Adding a note
+
+Notes live two folders deep: `content/notes/<subject>/<note>.md`. The
+subject folder is the only level of nesting — don't add a third.
+
+```
+content/notes/
+  _index.md            the text on /notes/
+  ml/
+    _index.md          the text on /notes/ml/ — put the reading order here
+    svm.md             → /notes/ml/svm/
+    bias-variance.md
+  dl/
+  systems/
+```
+
+### Adding a note to a subject that exists
+
+Create the file and push. Front matter:
+
+```yaml
+---
+title: "Support vector machines"
+blurb: "The maximum-margin classifier, and why the dual is the useful form."
+kind: algorithm # concept | algorithm | derivation | case-study | reference
+weight: 20 # position in the sidebar — see below
+math: true
+confidence: shaky # shaky | ok | solid — honesty about your own grasp
+---
+```
+
+**`weight` is the one that matters.** The sidebar lists notes in increasing
+weight order, and that list *is* the reading order. Leave gaps — use 10, 20,
+30 — so you can insert a note later without renumbering everything. A note
+with no weight sorts to the top, which is a deliberate nuisance so you notice.
+
+`kind` doesn't change the layout, it just prints a small tag next to the
+title. Its real job is telling you which internal shape to expect: an
+`algorithm` note has a derivation, a `concept` note doesn't, a `case-study`
+follows the six steps. Keeping those shapes consistent is what makes the notes
+fast to revise.
+
+`confidence` is for your benefit when deciding what to re-read. Nothing in the
+templates uses it yet.
+
+### Adding a new subject
+
+Create the folder and an `_index.md` inside it. **The `_index.md` is required**
+— without it Hugo doesn't treat the folder as a section and it won't appear.
+
+```yaml
+---
+title: "Deep Learning"
+blurb: "Shown under the subject name on /notes/."
+weight: 20 # position on the /notes/ page
+---
+```
+
+Write the reading order in prose below the front matter. The sidebar is for
+jumping between notes; this page is where you say what order to read them in
+and why, grouped however makes sense. That's the part worth writing by hand.
+
+### Writing the note
+
+Two conventions worth keeping, both of which exist to make revision fast:
+
+- **Collapse the long derivations.** Put them in a `<details>` block so the
+  page reads as a scannable summary, and expands when you want the full thing.
+  Leave a blank line after `<summary>` and before `</details>`, or the markdown
+  inside won't be processed:
+
+  ```html
+  <details>
+  <summary>Show the derivation</summary>
+
+  Markdown and $math$ work normally here.
+
+  </details>
+  ```
+
+- **End with "Questions I should be able to answer."** Three to five
+  questions, each with its answer in a `<details>`. This is the highest-value
+  part of a note for revision and costs nothing to write.
+
 ## Images
 
 Put the file in `static/images/`, reference it with a path from the site root:
@@ -118,6 +207,44 @@ caption, use an HTML `<figure>` — raw HTML is enabled in markdown.
 Set `math: true` in the page's front matter, then write `$inline$` and
 `$$display$$`. MathJax loads only on pages that ask for it, so pages without
 maths stay fast.
+
+### The one trap, and it's a nasty one
+
+**Inside a `$$…$$` block, never start a line with `-`, `+` or `*`.**
+
+Those are markdown's bullet-list characters. Markdown gets to the text before
+MathJax does, so a line like
+
+```
+$$
+a = b
+- c
+$$
+```
+
+is read as "a paragraph, then a bulleted list", which splits the equation in
+half. Worse, once that happens the rest of the block is treated as ordinary
+markdown too, so `\mathbb{E}_D[x]` has its underscores eaten as _italics_ and
+the formula comes out mangled in a second, less obvious way.
+
+The fix is to put the operator at the **end of the previous line** instead:
+
+```
+$$
+a = b -
+c
+$$
+```
+
+LaTeX ignores the line break, so the maths is identical. This applies to every
+page on the site, not just the notes section. To check a file before pushing:
+
+```bash
+grep -nE '^[-+*][[:space:]]' content/notes/ml/svm.md
+```
+
+Prose bullets will show up too — you're looking for lines that are obviously
+part of an equation.
 
 ## Drafts
 

@@ -1,0 +1,42 @@
+{{/* ============================================================
+     The contents list for one subject.
+
+     Used by both notes/list.html (a subject page) and
+     notes/single.html (one note), so the list is written once.
+
+     `.` is whichever page we are on. The list should always be the
+     notes of the *subject* that page belongs to, so:
+       - on a subject page, that is the page itself
+       - on a note, that is the page's parent section
+     ============================================================ */}}
+
+{{ $subject := cond (eq .Kind "section") . .Parent }}
+
+{{/* `open` matters: on a wide screen the CSS hides the summary, so
+     this attribute is what keeps the list permanently visible.
+     On a narrow screen the summary reappears and it collapses. */}}
+<details class="note-aside" open>
+  <summary>Contents</summary>
+
+  <nav class="note-nav" aria-label="Notes in {{ $subject.Title }}">
+    <p class="note-nav-title">
+      <a href="{{ $subject.RelPermalink }}">{{ $subject.Title }}</a>
+    </p>
+
+    {{/* `ByWeight` orders by the `weight:` number in each note's
+         front matter — that is how you control the reading order.
+         A note with no weight sorts to the top, which is a useful
+         reminder that you forgot to give it one. */}}
+    {{ with $subject.RegularPages.ByWeight }}
+      <ul>
+        {{ range . }}
+          <li{{ if eq $.RelPermalink .RelPermalink }} class="here"{{ end }}>
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          </li>
+        {{ end }}
+      </ul>
+    {{ else }}
+      <p class="muted">No notes yet.</p>
+    {{ end }}
+  </nav>
+</details>

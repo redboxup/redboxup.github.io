@@ -29,14 +29,16 @@ hugo.toml            site title, nav menu, links, markdown settings
 content/
   _index.md          home page intro text
   posts/             long-form writing
-  notes/             short notes
+  notes/             revision notes, in a folder per subject
   projects/          projects
   talks/             presentations
 layouts/
   baseof.html        the HTML shell every page sits inside
   home.html          the home page
-  list.html          a section index (/posts/, /notes/, ...)
-  single.html        one post/note/project/talk
+  list.html          a section index (/posts/, /projects/, /talks/)
+  single.html        one post/project/talk
+  notes/             the notes section: subject pages and one note
+  partials/          snippets shared between templates
 assets/css/main.css  the entire visual design
 static/images/       pictures, served at /images/...
 static/slides/       presentation decks, served at /slides/...

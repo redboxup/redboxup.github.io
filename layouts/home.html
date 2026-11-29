@@ -29,8 +29,12 @@
        One merged list of everything, newest first.
        `site.RegularPages` is already sorted newest-first by date.
        ---------------------------------------------------------- */}}
-  {{ $sections := slice "posts" "notes" "projects" "talks" }}
-  {{ $kinds := dict "posts" "essay" "notes" "note" "projects" "project" "talks" "talk" }}
+  {{/* `notes` is deliberately absent. It holds subject-organised revision
+       notes, which are reference material rather than news — listing them
+       here by date would bury the posts and talks. They're reachable from
+       the nav bar instead. Adding "notes" to this slice would undo that. */}}
+  {{ $sections := slice "posts" "projects" "talks" }}
+  {{ $kinds := dict "posts" "essay" "projects" "project" "talks" "talk" }}
   {{ $entries := where site.RegularPages "Type" "in" $sections }}
 
   {{ with $entries }}

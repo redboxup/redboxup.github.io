@@ -1,0 +1,76 @@
+{{/* ============================================================
+     The notes section. This one file does two jobs, chosen by the
+     `if` below:
+
+       /notes/        one card per subject (Machine Learning, ...)
+       /notes/ml/     the contents sidebar, the reading order from
+                      that folder's _index.md, and the note list
+
+     The test is how deep the page is: /notes/ sits directly under
+     the home page, a subject page sits under /notes/.
+     ============================================================ */}}
+
+{{ define "main" }}
+
+  {{ if eq .Parent.Kind "home" }}
+
+    {{/* ---------------- /notes/ : the subject list ---------------- */}}
+    <article class="page">
+      <h1>{{ .Title }}</h1>
+      {{ with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
+
+      {{/* `.Sections` is the sub-folders of this one. Ordered by the
+           `weight:` in each subject's _index.md. */}}
+      {{ with .Sections.ByWeight }}
+        <section class="subject-list">
+          {{ range . }}
+            <a class="subject" href="{{ .RelPermalink }}">
+              <h2>{{ .Title }}</h2>
+              {{ with .Params.blurb }}<p>{{ . }}</p>{{ end }}
+              {{ $n := len .RegularPages }}
+              <p class="subject-count">{{ $n }} note{{ if ne $n 1 }}s{{ end }}</p>
+            </a>
+          {{ end }}
+        </section>
+      {{ else }}
+        <p class="muted">No subjects yet.</p>
+      {{ end }}
+    </article>
+
+  {{ else }}
+
+    {{/* ------------- /notes/ml/ : one subject ------------------- */}}
+    {{/* The wrapper is what the CSS turns into a two-column grid. */}}
+    <div class="note-layout">
+      {{ partial "notes-aside.html" . }}
+
+      <article class="page">
+        <h1>{{ .Title }}</h1>
+
+        {{/* Whatever you write in this folder's _index.md. This is
+             the place for the reading order in prose — the sidebar
+             is only for jumping around. */}}
+        {{ with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
+
+        {{/* The notes again, with their blurbs. The sidebar has no
+             room for blurbs, so this is the overview. No dates — a
+             note is reference material, not news. */}}
+        {{ with .RegularPages.ByWeight }}
+          <section class="note-list">
+            {{ range . }}
+              <article class="note-entry">
+                <h3>
+                  <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                  {{ with .Params.kind }}<span class="kind">{{ . }}</span>{{ end }}
+                </h3>
+                {{ with .Params.blurb }}<p>{{ . }}</p>{{ end }}
+              </article>
+            {{ end }}
+          </section>
+        {{ end }}
+      </article>
+    </div>
+
+  {{ end }}
+
+{{ end }}

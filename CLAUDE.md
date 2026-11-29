@@ -40,7 +40,8 @@ The old site is preserved on the `al-folio-archive` branch.
 ```
 hugo.toml            site config: title, nav menu, links, markdown settings
 content/             the pages, as markdown — see docs/adding-content.md
-layouts/             baseof, home, list, single — ~150 lines of templates total
+layouts/             baseof, home, list, single, plus notes/ and partials/
+                     for the notes section — ~350 lines of templates total
 assets/css/main.css  the entire visual design
 static/images/       pictures, served at /images/...
 static/slides/       presentation decks, served at /slides/...
