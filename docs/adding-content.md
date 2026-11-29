@@ -79,6 +79,29 @@ For HTML decks (reveal.js) the same thing applies, except the deck is a folder:
 `/slides/attention-talk/`. Hugo copies everything under `static/` to the site
 untouched, so a self-contained deck needs no integration.
 
+## Making a reveal.js deck
+
+`static/slides/demo-deck/` is a working template. It is one HTML file with no
+build step: reveal.js loads from a CDN, and the slides are markdown inside a
+`<textarea>` in the middle of the file. Open it in a browser and it is a deck.
+
+1. Copy the folder: `cp -r static/slides/demo-deck static/slides/my-talk`
+2. Open `static/slides/my-talk/index.html` and find the line
+   `YOUR SLIDES START HERE`. Everything from there to `YOUR SLIDES END HERE`
+   is yours; the rest of the file you can leave alone.
+3. Write markdown. `---` on its own line starts the next slide, `--` stacks a
+   slide below the current one, and `Note:` begins speaker notes.
+4. Add `content/talks/my-talk.md` with `slides: /slides/my-talk/`.
+
+The template demonstrates fragments, code blocks, maths, images and speaker
+notes, and the last slide lists the keys for presenting. For a PDF handout,
+add `?print-pdf` to the deck's URL and print.
+
+The deck carries its own copy of the site's colours and font in a `<style>`
+block, so it matches the site but is not wired to `main.css` — a deck stays
+self-contained and keeps working on its own. If you change the palette in
+`assets/css/main.css`, change it in the deck too.
+
 ## Images
 
 Put the file in `static/images/`, reference it with a path from the site root:

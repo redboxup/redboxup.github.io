@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A demo deck · A. S. Anudeep</title>
+
+    <!-- ==========================================================
+         HOW THIS FILE WORKS
+
+         This one file IS the whole presentation. There is no build
+         step: no npm, no bundler, nothing to install. You open it in
+         a browser and it is a slide deck.
+
+         It has four parts, in order:
+           1. this head section, which loads reveal.js from a CDN
+           2. a <style> block: the look of the slides
+           3. a <textarea>: YOUR SLIDES, written as plain markdown
+           4. a <script> block at the bottom that starts reveal.js
+
+         To write slides you only ever touch part 3. Scroll down to
+         the line that says "YOUR SLIDES START HERE".
+         ========================================================== -->
+
+    <!-- The same font the rest of the site uses, so the deck matches. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- reveal.js itself, from a CDN. Two files: a reset and the core
+         stylesheet. The version is pinned (6.0.2) on purpose — an
+         unpinned library can change under you and break the deck. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reset.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reveal.css" />
+
+    <style>
+      /* ==========================================================
+         THE LOOK OF THE SLIDES
+
+         reveal.js ships ready-made themes (white, black, serif...)
+         and we deliberately don't use one. Two reasons: its themes
+         base64-embed their own fonts, so theme/white.css alone is
+         562 KB; and they wouldn't match this site. The ~70 lines
+         below do the whole job and are yours to change.
+
+         The dials are in :root, exactly like assets/css/main.css.
+         The values are copied from there, so the deck and the site
+         are the same colours. If you change them in main.css,
+         change them here too.
+         ========================================================== */
+
+      :root {
+        --paper: #f7f5f0; /* slide background: warm off-white */
+        --ink: #26262a; /* body text: near-black, not pure  */
+        --muted: #76767c; /* side notes, captions             */
+        --accent: #17616b; /* links, progress bar             */
+        --line: rgba(38, 38, 42, 0.14); /* hairline rules     */
+
+        /* reveal.js reads this one itself for link colours. */
+        --r-link-color: var(--accent);
+        --r-overlay-element-bg-color: 38, 38, 42;
+        --r-overlay-element-fg-color: 247, 245, 240;
+      }
+
+      /* The area around the slides, visible as a border when the
+         window is a different shape from the slide. */
+      .reveal-viewport {
+        background: var(--paper);
+      }
+
+      .reveal {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 36px; /* everything else scales from this */
+        font-weight: 400;
+        color: var(--ink);
+      }
+
+      /* Slides read left-aligned, like a page of the site, rather
+         than centred like a conference template. */
+      .reveal .slides section {
+        text-align: left;
+      }
+
+      /* --- headings ----------------------------------------- */
+      .reveal h1,
+      .reveal h2,
+      .reveal h3 {
+        font-family: "Newsreader", Georgia, serif;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        text-transform: none; /* reveal's own themes shout; we don't */
+        margin: 0 0 0.6em;
+      }
+      .reveal h1 {
+        font-size: 2.1em;
+      }
+      .reveal h2 {
+        font-size: 1.5em;
+      }
+      .reveal h3 {
+        font-size: 1.15em;
+      }
+
+      /* --- body text ---------------------------------------- */
+      .reveal p {
+        line-height: 1.5;
+        margin: 0 0 0.8em;
+      }
+      .reveal ul,
+      .reveal ol {
+        display: block;
+        margin: 0 0 0.8em 1.2em;
+      }
+      .reveal li {
+        line-height: 1.5;
+        margin-bottom: 0.35em;
+      }
+      .reveal em {
+        font-style: italic;
+      }
+      .reveal strong {
+        font-weight: 600;
+      }
+      .reveal small {
+        font-size: 0.65em;
+        color: var(--muted);
+      }
+
+      /* --- links -------------------------------------------- */
+      .reveal a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+      }
+      .reveal a:hover {
+        text-decoration: none;
+      }
+
+      /* --- a quote ------------------------------------------ */
+      .reveal blockquote {
+        width: auto;
+        margin: 0 0 0.8em;
+        padding: 0 0 0 1em;
+        border-left: 2px solid var(--line);
+        background: none;
+        box-shadow: none;
+        font-style: italic;
+        color: var(--muted);
+      }
+
+      /* --- code --------------------------------------------- */
+      .reveal code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.9em;
+      }
+      .reveal pre {
+        width: 100%;
+        margin: 0 0 0.8em;
+        box-shadow: none;
+        font-size: 0.5em;
+      }
+      .reveal pre code {
+        padding: 0.8em 1em;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: rgba(38, 38, 42, 0.03);
+        max-height: 420px;
+        line-height: 1.45;
+      }
+
+      /* Syntax colours for code blocks. The highlight plugin tags
+         the code with class names like `hljs-keyword`; these rules
+         colour them. Deliberately quiet — four colours, not twelve,
+         in keeping with the "bw" highlighting the site uses. */
+      .reveal .hljs-comment {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .reveal .hljs-keyword,
+      .reveal .hljs-built_in {
+        color: var(--accent);
+      }
+      .reveal .hljs-string,
+      .reveal .hljs-number {
+        color: #8a5a2b;
+      }
+      .reveal .hljs-title,
+      .reveal .hljs-title.function_ {
+        font-weight: 600;
+      }
+
+      /* --- images ------------------------------------------- */
+      .reveal img {
+        margin: 0;
+        border: 0;
+        border-radius: 2px;
+        box-shadow: none;
+        background: none;
+      }
+
+      /* --- the furniture: arrows, progress bar, page number -- */
+      .reveal .progress {
+        color: var(--accent);
+        height: 3px;
+      }
+      .reveal .controls {
+        color: var(--accent);
+      }
+      .reveal .slide-number {
+        background: none;
+        color: var(--muted);
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 0.5em;
+      }
+
+      /* A dimmed line, handy for a footer or an aside on a slide.
+         Use it in markdown with:  <!-- .element: class="muted" --> */
+      .reveal .muted {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <!-- ======================================================
+             The markdown plugin turns the markdown in the <textarea>
+             below into slides. The three rules it follows:
+
+               ---      on its own line = next slide (across)
+               --       on its own line = next slide (downwards)
+               Note:    everything after it = speaker notes
+
+             Those are set by the data-separator attributes here.
+             ====================================================== -->
+        <section
+          data-markdown
+          data-separator="^\r?\n---\r?\n$"
+          data-separator-vertical="^\r?\n--\r?\n$"
+          data-separator-notes="^Note:"
+        >
+          <textarea data-template>
+
+<!-- ======================================================= -->
+<!--                 YOUR SLIDES START HERE                  -->
+<!--        Everything below is ordinary markdown.           -->
+<!-- ======================================================= -->
+
+# A demo deck
+
+A tour of what a reveal.js slide can do, and how to edit it.
+
+Press **space** to go forward. Press **Esc** to see all slides at once.
+
+---
+
+## How you edit this
+
+This deck is one file:
+
+`static/slides/demo-deck/index.html`
+
+Your slides are the markdown inside the `<textarea>` near the bottom
+of it. Write markdown, save, reload the browser. That is the whole
+loop — nothing to compile.
+
+Note:
+This is a speaker note. Press S to open the speaker view in a second
+window: it shows these notes, a timer, and the next slide.
+
+---
+
+## Markdown works as you'd expect
+
+- Bullet points, as many as fit
+- *Italic*, **bold**, and `inline code`
+- [Links out](https://revealjs.com/) to anywhere
+
+> A quote sits in the margin, in grey.
+
+1. Numbered lists too
+2. Same idea
+
+---
+
+## Two directions
+
+A deck is usually one straight line of slides — press space and you
+move along it.
+
+You can also stack slides *downwards*, for detail you may or may not
+need in the room.
+
+Press the **down arrow** to see the two slides stacked under this one.
+
+--
+
+### Stacked slide, one down
+
+You arrived here with the down arrow, not the right one.
+
+This is useful for a question you expect: keep the detail off the
+main path, and go down into it only if someone asks.
+
+--
+
+### Stacked slide, two down
+
+The audience never sees these unless you come down here.
+
+Press the **right arrow** to rejoin the main line of the deck.
+
+---
+
+## Revealing one bit at a time
+
+Add a comment after a line to make it appear on its own:
+
+- This is visible immediately
+- This one waits for a keypress <!-- .element: class="fragment" -->
+- So does this <!-- .element: class="fragment" -->
+- And this one fades the others down <!-- .element: class="fragment highlight-current-blue" -->
+
+Those are called **fragments**. The comment attaches a CSS class to
+the line above it.
+
+---
+
+## Code, with highlighting
+
+```python
+import numpy as np
+
+def softmax(x, axis=-1):
+    """Numerically stable softmax."""
+    x = x - x.max(axis=axis, keepdims=True)
+    e = np.exp(x)
+    return e / e.sum(axis=axis, keepdims=True)
+```
+
+Write it as a normal fenced markdown code block and name the
+language after the backticks.
+
+---
+
+## Maths
+
+Inline, like $\sigma(z)_i = e^{z_i} / \sum_j e^{z_j}$, written
+between single dollar signs.
+
+Or set on its own line between double dollars:
+
+$$
+\mathcal{L} = -\sum_{i} y_i \log \hat{y}_i
+$$
+
+This is KaTeX, loaded only because this deck asks for it. The main
+site uses MathJax; you write the maths the same way in both.
+
+---
+
+## Pictures
+
+![A panda](/images/panda_default.png) <!-- .element: style="height: 340px" -->
+
+Images live in `static/images/` and are referenced from the site
+root, `/images/...`, exactly as in a blog post. <!-- .element: class="muted" -->
+
+---
+
+## Presenting it
+
+| Key | What it does |
+| --- | --- |
+| `space` / arrows | move through the deck |
+| `Esc` | overview of every slide |
+| `S` | speaker view, with notes and a timer |
+| `F` | full screen |
+| `B` | blank the screen |
+
+Add `?print-pdf` to the end of the URL, then print to PDF, and you
+have a handout.
+
+---
+
+## To make a real deck
+
+1. Copy the `demo-deck` folder and rename it
+2. Delete these slides, keep the file around them
+3. Write your own markdown in the `<textarea>`
+4. Add a page in `content/talks/` pointing at it
+
+See `docs/adding-content.md`.
+
+Thanks. <!-- .element: class="muted" -->
+
+<!-- ======================================================= -->
+<!--                  YOUR SLIDES END HERE                   -->
+<!-- ======================================================= -->
+          </textarea>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         Starting reveal.js.
+
+         Four plugins are loaded as plain <script> tags. Each adds
+         one capability, and each is optional — delete the script
+         tag and the matching name in `plugins: [...]` below to drop
+         it.
+
+           markdown   writes slides as markdown (keep this one)
+           highlight  colours code blocks
+           math       renders the LaTeX
+           notes      the speaker view you get with S
+         ========================================================== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/math.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/notes.min.js"></script>
+
+    <script>
+      Reveal.initialize({
+        // The slide is drawn at this size and then scaled to fit
+        // whatever window it's in, so text never reflows mid-talk.
+        width: 1100,
+        height: 700,
+        margin: 0.08,
+
+        slideNumber: "c/t", // "3/12" in the corner; false to hide
+        hash: true, // each slide gets its own URL
+        transition: "fade", // none / fade / slide / convex / zoom
+        transitionSpeed: "fast",
+
+        // Settings for the maths plugin. Pinned, like the library.
+        katex: {
+          version: "0.19.1",
+        },
+
+        plugins: [RevealMarkdown, RevealHighlight, RevealMath.KaTeX, RevealNotes],
+      });
+    </script>
+  </body>
+</html>

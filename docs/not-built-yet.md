@@ -8,8 +8,8 @@ Delete an item when it's done — this file should shrink, not grow.
 - **Real posts.** `content/posts/hello.md` is a feature demo, not a post. Delete
   it once something real is published.
 - **Projects.** `content/projects/` has only its index page. Nothing in it yet.
-- **Talks.** `content/talks/` is empty. The first one needs a deck in
-  `static/slides/`; see `adding-content.md`.
+- **Talks.** No real talk yet. `content/talks/demo-deck.md` is the slide
+  template, kept as a draft; see `adding-content.md`.
 - **Notes.** Empty.
 
 ## A CV page
@@ -34,14 +34,6 @@ migrated.
 Likely shape: a single `content/cv.md` written as plain markdown, plus a nav
 entry in `hugo.toml`. No special layout needed. A PDF in `static/` can be linked
 from it.
-
-## A slides template
-
-reveal.js, decided but not set up (see `decisions.md`). Intended shape: one
-self-contained HTML file in `static/slides/<deck-name>/index.html`, loading
-reveal.js from a CDN, slides written as markdown inside it. No build step.
-
-Until then, decks go up as PDFs, which already work.
 
 ## Interactive figures
 
