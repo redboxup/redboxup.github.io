@@ -164,11 +164,19 @@
         font-size: 0.5em;
       }
       .reveal pre code {
+        /* `display: block` is essential. A <code> tag is inline by
+           default, and an inline element draws its background and
+           border around each LINE separately — which makes the block
+           look like a ragged staircase instead of one box. reveal's
+           own themes set this; since we don't load one, we must. */
+        display: block;
         padding: 0.8em 1em;
         border: 1px solid var(--line);
         border-radius: 2px;
         background: rgba(38, 38, 42, 0.03);
         max-height: 420px;
+        overflow: auto; /* long lines scroll instead of escaping */
+        white-space: pre;
         line-height: 1.45;
       }
 
@@ -180,13 +188,18 @@
         color: var(--muted);
         font-style: italic;
       }
-      .reveal .hljs-keyword,
-      .reveal .hljs-built_in {
+      .reveal .hljs-keyword {
         color: var(--accent);
       }
       .reveal .hljs-string,
-      .reveal .hljs-number {
+      .reveal .hljs-number,
+      .reveal .hljs-literal {
         color: #8a5a2b;
+      }
+      /* Built-ins (max, sum) are not language keywords, so they get
+         their own quieter tone rather than the keyword teal. */
+      .reveal .hljs-built_in {
+        color: #4a6b70;
       }
       .reveal .hljs-title,
       .reveal .hljs-title.function_ {
