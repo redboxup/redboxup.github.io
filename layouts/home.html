@@ -40,11 +40,14 @@
   {{ with $entries }}
     <section class="archive">
       <h2>
-        Writing &amp; work
+        News
         {{ with $.OutputFormats.Get "rss" }}<a class="rss" href="{{ .RelPermalink }}">RSS</a>{{ end }}
       </h2>
 
-      {{ range . }}
+      {{/* `first 4` shows only the four newest entries. The rest are still
+           built and still reachable from the nav bar — this only limits
+           what the home page shows. Change the number to show more. */}}
+      {{ range first 4 . }}
         <article class="entry">
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
           <div class="entry-body">
