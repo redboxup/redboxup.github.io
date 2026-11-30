@@ -283,6 +283,11 @@ h1 {
 figure {
   margin: 2rem 0;
 }
+/* The image inside a figure drops its own margin, so the figure's
+   spacing isn't added to it and the caption sits close to the picture. */
+.page figure img {
+  margin: 0 auto;
+}
 figcaption {
   font-size: 0.9rem;
   color: var(--muted);
