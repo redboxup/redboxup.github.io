@@ -1,7 +1,7 @@
 ---
 title: "M.Tech Research Thesis Defense"
 date: 2026-06-22
-blurb: "Improving OOD in Long-Tailed Medical Image Datasets"
+blurb: "Computational & Data Sciences, IISc"
 slides: /slides/thesis-defense/thesis-defense.pdf
 # TODO: once a MARVEL project page exists at content/projects/marvel.md,
 # link it from the last line of the page below. YAML comments like this one

@@ -1,7 +1,7 @@
 ---
 title: "M.Tech Research Thesis Colloquium"
 date: 2025-12-02
-blurb: "Improving OOD Robustness in Long-Tailed Medical Image Datasets"
+blurb: "Computational & Data Sciences, IISc"
 # TODO: once a MARVEL project page exists at content/projects/marvel.md,
 # link it from the last line of the page below. YAML comments like this one
 # are stripped at build time and never appear on the site.
