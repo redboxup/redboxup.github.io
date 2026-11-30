@@ -84,6 +84,18 @@ For HTML decks (reveal.js) the same thing applies, except the deck is a folder:
 `/slides/attention-talk/`. Hugo copies everything under `static/` to the site
 untouched, so a self-contained deck needs no integration.
 
+### Which format
+
+A PDF if the talk leans on figures, or if a deck already exists — a conference
+talk, a defense, a colloquium. reveal.js if the talk is mostly code and prose,
+or wants a live figure running in it. Don't re-author an existing deck as HTML;
+see `docs/decisions.md`, 2026-11-30.
+
+Either way, keep the PDF's own folder: `static/slides/thesis-defense/` holds
+`thesis-defense.pdf` and anything that goes with it, like a handout or a poster.
+Compress a PDF before committing it if it's over a few MB — slide exports are
+often needlessly large.
+
 ## Making a reveal.js deck
 
 `static/slides/demo-deck/` is a working template. It is one HTML file with no

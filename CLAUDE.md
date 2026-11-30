@@ -45,6 +45,7 @@ layouts/             baseof, home, list, single, plus notes/ and partials/
 assets/css/main.css  the entire visual design
 static/images/       pictures, served at /images/...
 static/slides/       presentation decks, served at /slides/...
+archive/             writing kept but not published; Hugo never reads it
 ```
 
 `public/` is generated output. Never edit it, never commit it.

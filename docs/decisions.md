@@ -247,3 +247,41 @@ matter says what sort of note it is.
   so the `topics:` cross-cutting index discussed alongside this is **not**
   built. Removing that line and adding a tag template is the obvious next step
   if the subject folders start feeling too rigid.
+
+---
+
+## 2026-11-30 — PDF for research talks, reveal.js only for code talks
+
+**Decided:** Image-heavy research talks get a PDF. reveal.js stays, but for
+talks that are mostly code and prose. The MARVEL reveal deck was removed and the
+talk page now points at the thesis defense PDF.
+
+**Why:** This is a narrowing of the 2026-11-27 reveal.js decision, not a reversal
+of it. Writing the MARVEL deck showed where reveal.js stops paying: the talk is
+built around seven figures, and in reveal.js each one needs its own layout
+fiddling — sizing, placement, how it sits with the text — on every slide, with
+no page to lay out against. A deck already exported from a defense presentation
+is finished work, renders identically everywhere, and is one file. Weighed
+against that, re-authoring it as HTML bought nothing.
+
+The costs this avoids are also real: the deck's figures were 4.3 MB of
+uncompressed PNGs, about half the working tree, and the deck carried its own
+duplicate copy of the site palette that had to be kept in step with
+`assets/css/main.css` by hand.
+
+**Rejected:**
+
+- **Recompressing the PNGs and keeping the deck live** — would have cut the 4.3 MB
+  to well under 1 MB, but keeps two slide formats alive for one talk and leaves
+  the layout problem that prompted this.
+- **Deleting the slide prose along with the deck** — the writing is 28 KB and was
+  worth keeping. It is in `archive/marvel-talk-slides/`, which the build ignores.
+
+**Notes:**
+
+- `static/slides/demo-deck/` stays as the reveal.js template, and the reveal
+  instructions in `docs/adding-content.md` stand unchanged. Reach for it for a
+  code talk.
+- Deleting the PNGs frees 4.3 MB in the working tree and in future checkouts,
+  but they remain in git history, so the repo itself does not shrink. Not worth
+  rewriting history over 4 MB.
