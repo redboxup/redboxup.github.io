@@ -2,7 +2,6 @@
 title: "URL shortener"
 blurb: "The standard first case study. Read-heavy, cache-friendly, and the ID scheme is the only real decision."
 kind: case-study
-weight: 10
 confidence: ok
 ---
 

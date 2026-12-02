@@ -237,6 +237,9 @@ matter says what sort of note it is.
   order is written by hand in each subject's `_index.md`. Storage and reading
   order stay separate on purpose.
 
+  *(Superseded 2026-12-02: the sidebar is still a flat list, but it is ordered
+  by an `order:` list rather than per-note `weight:`. See that entry.)*
+
 **Cost accepted:**
 
 - Two template files plus one partial, and ~150 lines of CSS. No JavaScript:
@@ -285,3 +288,80 @@ duplicate copy of the site palette that had to be kept in step with
 - Deleting the PNGs frees 4.3 MB in the working tree and in future checkouts,
   but they remain in git history, so the repo itself does not shrink. Not worth
   rewriting history over 4 MB.
+
+---
+
+## 2026-12-02 — Notes sidebar ordered by a list, not by per-note weights
+
+**Decided:** The reading order of the notes in a subject is an `order:` list in
+that subject's `_index.md`, naming notes by filename. Notes carry no ordering
+field. This replaces the per-note `weight:` in the 2026-11-29 entry. Subjects
+on `/notes/` still use `weight:`, because there are five of them at most.
+
+**Why:** The notes are meant to build on each other, so the sequence is content,
+not metadata. With `weight:` the sequence existed only as six numbers in six
+files — to see the reading order you had to grep for it, and to change it you
+edited every file whose position moved. The prose reading order in `_index.md`
+and the numbers in the notes were two representations of the same thing, free to
+drift apart. One list in the same file as the prose can't drift, and reordering
+is moving a line.
+
+**Cost accepted:** ~35 lines in `layouts/partials/notes-aside.html` instead of
+one `.ByWeight` call, and adding a note is now two edits rather than one. Both
+failure modes are handled rather than silent: an unlisted note sorts to the top
+of the sidebar alphabetically, and an `order:` entry with no matching file logs
+a build warning naming the subject and the slug.
+
+**Rejected:**
+
+- **Keeping `weight:` with gaps of 10, or bands of 100 per theme.** Costs
+  nothing and works, and was the status quo. Rejected because it leaves the
+  sequence scattered across files, which is the actual complaint — the
+  renumbering was never the expensive part.
+- **`after: <slug>` on each note**, a predecessor chain. The most literal
+  "no numbers" answer, but renaming a file breaks the chain silently, a typo
+  splits the list into two valid-looking halves, and it needs more template
+  code than the list does.
+- **Sorting by date.** Notes deliberately don't show dates, and the order
+  wanted is pedagogical, not chronological.
+
+**Consequence:** Renaming a note's file means updating its line in `order:`.
+The build warning catches it if you forget, so `hugo` output is worth a glance
+after a rename.
+
+---
+
+## 2026-12-02 — Sub-groups in the notes sidebar
+
+**Decided:** A subject's `order:` list can nest one level, as `group:` / `notes:`
+entries, and the sidebar draws a small heading per group. `dl/` uses it
+(Foundations, Architectures); `ml/` and `systems/` stay flat lists.
+
+**Why this is cheap now and wasn't before:** the 2026-11-29 entry rejected
+grouped headings because grouping by a per-note front-matter field meant a note
+omitting that field would silently vanish from the sidebar. That objection died
+with the move to an `order:` list — the group is named in the subject's list, so
+there is no field for a note to omit, and the existing "unlisted notes sort to
+the top" rule already covers the only failure mode. The structure is in one
+file, next to the prose that describes it.
+
+**Deliberately not folders.** `content/notes/dl/architectures/resnet.md` would
+change every URL, break the cross-links between notes, and need the depth tests
+in `notes/list.html` rewritten, for no gain the list doesn't already give. The
+two-level cap in the 2026-11-29 entry stands, and so does its reasoning: a note
+is often several categories at once, and a folder forces one parent.
+
+**Cost accepted:** a new partial, `layouts/partials/notes-order.html`, ~90 lines
+with its comments. It resolves `order:` into groups of pages and is called by
+both the sidebar and the prev/next pager, which previously each computed order
+for themselves. ~15 lines of CSS for the heading.
+
+**Bug this fixed on the way:** the pager in `notes/single.html` was still
+sorting by `.ByWeight` after the 2026-12-02 ordering change removed every note's
+`weight:`, so all weights were tied and prev/next ran in Hugo's default order
+rather than the reading order. The two templates now share one source of truth
+precisely so they cannot disagree again.
+
+**Consequence:** group names are presentation only. Nothing else reads them, and
+the prose reading order in `_index.md` repeats them by hand — if you rename a
+group, rename it in both places.

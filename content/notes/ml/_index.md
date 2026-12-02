@@ -2,6 +2,9 @@
 title: "Machine Learning"
 blurb: "Classical ML — the algorithms, their derivations, and the concepts that cut across all of them."
 weight: 10
+order:
+  - bias-variance
+  - svm
 ---
 
 The sidebar lists everything here in order. If you're working through it rather

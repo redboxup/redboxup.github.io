@@ -137,23 +137,83 @@ content/notes/
 
 ### Adding a note to a subject that exists
 
-Create the file and push. Front matter:
+Create the file, then add its name to the subject's reading order. Front
+matter:
 
 ```yaml
 ---
 title: "Support vector machines"
 blurb: "The maximum-margin classifier, and why the dual is the useful form."
-kind: algorithm # concept | algorithm | derivation | case-study | reference
-weight: 20 # position in the sidebar — see below
+kind: algorithm # concept | algorithm | architecture | derivation | case-study | reference
 math: true
 confidence: shaky # shaky | ok | solid — honesty about your own grasp
 ---
 ```
 
-**`weight` is the one that matters.** The sidebar lists notes in increasing
-weight order, and that list *is* the reading order. Leave gaps — use 10, 20,
-30 — so you can insert a note later without renumbering everything. A note
-with no weight sorts to the top, which is a deliberate nuisance so you notice.
+A note carries **no ordering field at all**. The sidebar order lives in one
+place: the `order:` list in the subject's `_index.md`, which names notes by
+filename with the `.md` dropped.
+
+```yaml
+# content/notes/dl/_index.md
+---
+title: "Deep Learning"
+weight: 20 # position of the SUBJECT on /notes/ — not of any note
+order:
+  - activation-functions
+  - initialisation
+---
+```
+
+So adding `svm.md` means two edits: the file, and one line in `order:`. To
+reorder the sidebar, move a line. That list is the reading order, and it sits
+in the same file as the prose reading order, so the two can't drift apart.
+
+Two things it does for you:
+
+- A note you forget to list still appears, sorted to the **top** of the
+  sidebar, alphabetically. Impossible to miss, rather than silently absent.
+- A name in `order:` with no matching file prints a build warning —
+  `notes: "/notes/dl/" lists "foo" in order: but no such note exists` — which
+  is what catches a typo or a note you renamed.
+
+Renaming a note's file therefore means updating its line in `order:`. The
+warning will tell you if you forget.
+
+### Sub-groups in the sidebar
+
+Once a subject has a lot of notes, the flat list can be split under headings.
+Replace the bare names with `group:` / `notes:` entries:
+
+```yaml
+# content/notes/dl/_index.md
+order:
+  - group: Foundations
+    notes:
+      - activation-functions
+      - initialisation
+      - optimisers
+  - group: Architectures
+    notes:
+      - resnet
+      - transformer
+```
+
+Both shapes work, and they're per subject — `dl/` is grouped, `ml/` and
+`systems/` are flat lists and need no change. A flat list is simply treated as
+one group with no heading.
+
+Notes are untouched by this: no front matter, no folders, no URL changes. A
+note can be moved between groups by moving its line, and the group a note
+belongs to is not recorded anywhere except that list.
+
+Three details:
+
+- The prev/next pager walks straight through the groups in order, ignoring the
+  headings, so grouping never breaks the sequence.
+- A group whose notes don't exist yet draws nothing — no empty heading — so you
+  can write the structure before the notes.
+- An unlisted note still goes to the top, above the first heading.
 
 `kind` doesn't change the layout, it just prints a small tag next to the
 title. Its real job is telling you which internal shape to expect: an
@@ -180,8 +240,16 @@ Create the folder and an `_index.md` inside it. **The `_index.md` is required**
 title: "Deep Learning"
 blurb: "Shown under the subject name on /notes/."
 weight: 20 # position on the /notes/ page
+order: # the reading order of this subject's notes
+  - activation-functions
+  - initialisation
 ---
 ```
+
+`weight` and `order` do different jobs and are easy to confuse. `weight`
+orders the **subjects** on `/notes/` — there are only a handful, so a number
+is fine. `order` is the list of **notes within this subject**, which is the one
+you'll edit often.
 
 Write the reading order in prose below the front matter. The sidebar is for
 jumping between notes; this page is where you say what order to read them in

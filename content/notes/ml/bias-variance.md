@@ -2,7 +2,6 @@
 title: "Bias–variance tradeoff"
 blurb: "Why a more flexible model can be worse, decomposed exactly."
 kind: concept
-weight: 10
 math: true
 confidence: ok
 ---

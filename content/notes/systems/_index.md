@@ -2,6 +2,8 @@
 title: "System Design"
 blurb: "Worked case studies, and the back-of-the-envelope numbers they all depend on."
 weight: 30
+order:
+  - url-shortener
 ---
 
 Mostly case studies. Each one follows the same six steps — requirements, the

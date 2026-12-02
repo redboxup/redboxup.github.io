@@ -34,10 +34,21 @@
       {{ .Content }}
 
       {{/* Previous / next in the subject's reading order, so you can
-           work straight through without going back to the index. */}}
+           work straight through without going back to the index.
+
+           Same source as the sidebar — notes-order.html — flattened,
+           because the pager walks straight through the sub-groups
+           rather than stopping at each heading. Computing the order
+           here independently is how the two would drift apart. */}}
+      {{ $siblings := slice }}
+      {{ range partial "notes-order.html" .Parent }}
+        {{ range .pages }}
+          {{ $siblings = $siblings | append . }}
+        {{ end }}
+      {{ end }}
+
       {{/* Find this note's position in the reading order, then take
            the one before and the one after. */}}
-      {{ $siblings := .Parent.RegularPages.ByWeight }}
       {{ $i := 0 }}
       {{ range $n, $p := $siblings }}
         {{ if eq $p.RelPermalink $.RelPermalink }}{{ $i = $n }}{{ end }}

@@ -2,7 +2,6 @@
 title: "Support vector machines"
 blurb: "The maximum-margin classifier, and why the dual is the useful form."
 kind: algorithm
-weight: 20
 math: true
 confidence: shaky
 ---

@@ -466,6 +466,23 @@ th {
   color: var(--accent);
 }
 
+/* A sub-group heading inside the contents list, drawn only when a
+   subject's `order:` is grouped. Quieter and smaller than the
+   subject title above it, so the hierarchy reads at a glance. */
+.note-nav-group {
+  margin: 1.3rem 0 0.5rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+/* A group heading directly under the subject title doesn't need the
+   full gap — the title already has margin below it. */
+.note-nav-title + .note-nav-group {
+  margin-top: 0.2rem;
+}
+
 .note-nav ul {
   margin: 0;
   padding: 0;

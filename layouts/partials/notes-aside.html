@@ -8,9 +8,13 @@
      notes of the *subject* that page belongs to, so:
        - on a subject page, that is the page itself
        - on a note, that is the page's parent section
+
+     The order itself, and the sub-groups, come from
+     notes-order.html — see that file for the `order:` format.
      ============================================================ */}}
 
 {{ $subject := cond (eq .Kind "section") . .Parent }}
+{{ $groups := partial "notes-order.html" $subject }}
 
 {{/* `open` matters: on a wide screen the CSS hides the summary, so
      this attribute is what keeps the list permanently visible.
@@ -23,18 +27,25 @@
       <a href="{{ $subject.RelPermalink }}">{{ $subject.Title }}</a>
     </p>
 
-    {{/* `ByWeight` orders by the `weight:` number in each note's
-         front matter — that is how you control the reading order.
-         A note with no weight sorts to the top, which is a useful
-         reminder that you forgot to give it one. */}}
-    {{ with $subject.RegularPages.ByWeight }}
-      <ul>
-        {{ range . }}
-          <li{{ if eq $.RelPermalink .RelPermalink }} class="here"{{ end }}>
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-          </li>
+    {{ if $groups }}
+      {{ range $groups }}
+        {{ $group := . }}
+        {{/* A group with no resolvable notes draws nothing, so a
+             subject's order: can name a group before its notes
+             exist without leaving an empty heading behind. */}}
+        {{ with $group.pages }}
+          {{ with $group.name }}
+            <p class="note-nav-group">{{ . }}</p>
+          {{ end }}
+          <ul>
+            {{ range . }}
+              <li{{ if eq $.RelPermalink .RelPermalink }} class="here"{{ end }}>
+                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+              </li>
+            {{ end }}
+          </ul>
         {{ end }}
-      </ul>
+      {{ end }}
     {{ else }}
       <p class="muted">No notes yet.</p>
     {{ end }}

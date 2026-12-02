@@ -1,0 +1,94 @@
+{{/* ============================================================
+     The reading order of one subject's notes.
+
+     Takes a subject section (e.g. /notes/dl/) and RETURNS a slice
+     of groups, each a dict:
+
+         name   the sub-group heading, or "" for an unheaded group
+         pages  that group's notes, in reading order
+
+     Two templates need this — the sidebar draws the headings, the
+     prev/next pager walks the flat sequence — so it lives in one
+     place. If they computed it separately they could disagree.
+
+     The source is the `order:` list in the subject's _index.md,
+     which accepts either shape:
+
+         order:                       order:
+           - activation-functions       - group: Foundations
+           - initialisation               notes: [a, b]
+                                        - group: Architectures
+                                          notes: [c, d]
+
+     A flat list is one unheaded group, which is why subjects that
+     don't want sub-groups need no change.
+
+     Two rules, both deliberate:
+       - a note missing from `order:` is still shown, sorted to the
+         TOP alphabetically, so a forgotten note is impossible to
+         miss rather than silently absent
+       - a name in `order:` with no matching file logs a build
+         warning, which catches a typo or a renamed note
+     ============================================================ */}}
+
+{{ $subject := . }}
+{{ $all := $subject.RegularPages.ByTitle }}
+
+{{ $named := slice }}  {{/* groups that carry a heading          */}}
+{{ $loose := slice }}  {{/* notes named at the top level, no group */}}
+{{ $seen := slice }}   {{/* permalinks already placed              */}}
+
+{{ range $subject.Params.order }}
+
+  {{ if reflect.IsMap . }}
+
+    {{/* A `- group:` / `notes:` entry. */}}
+    {{ $pages := slice }}
+    {{ range (index . "notes") }}
+      {{ $slug := . }}
+      {{ with index (where $all "File.ContentBaseName" $slug) 0 }}
+        {{ $pages = $pages | append . }}
+        {{ $seen = $seen | append .RelPermalink }}
+      {{ else }}
+        {{ warnf "notes: %q lists %q in order: but no such note exists" $subject.RelPermalink $slug }}
+      {{ end }}
+    {{ end }}
+    {{ $named = $named | append (dict "name" (index . "group" | default "") "pages" $pages) }}
+
+  {{ else }}
+
+    {{/* A bare note name, from a subject with no sub-groups. */}}
+    {{ $slug := . }}
+    {{ with index (where $all "File.ContentBaseName" $slug) 0 }}
+      {{ $loose = $loose | append . }}
+      {{ $seen = $seen | append .RelPermalink }}
+    {{ else }}
+      {{ warnf "notes: %q lists %q in order: but no such note exists" $subject.RelPermalink $slug }}
+    {{ end }}
+
+  {{ end }}
+
+{{ end }}
+
+{{/* The leading unheaded group: anything forgotten, then anything
+     listed outside a group. Built one page at a time, which behaves
+     predictably when either part is empty. */}}
+{{ $lead := slice }}
+{{ range $all }}
+  {{ if not (in $seen .RelPermalink) }}
+    {{ $lead = $lead | append . }}
+  {{ end }}
+{{ end }}
+{{ range $loose }}
+  {{ $lead = $lead | append . }}
+{{ end }}
+
+{{ $groups := slice }}
+{{ if $lead }}
+  {{ $groups = $groups | append (dict "name" "" "pages" $lead) }}
+{{ end }}
+{{ range $named }}
+  {{ $groups = $groups | append . }}
+{{ end }}
+
+{{ return $groups }}
