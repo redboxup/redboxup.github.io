@@ -7,9 +7,11 @@ Delete an item when it's done — this file should shrink, not grow.
 
 - **Real posts.** `content/posts/hello.md` is a feature demo, not a post. Delete
   it once something real is published.
-- **Projects.** `content/projects/` has only its index page. Nothing in it yet.
-- **Talks.** No real talk yet. `content/talks/demo-deck.md` is the slide
-  template, kept as a draft; see `adding-content.md`.
+- **Projects.** Five entries are written but still `draft: true`, so the live
+  `/projects/` page is empty. Drop the `draft:` line from each to publish.
+- **Talks.** Live. Two older Epoch (IIT Hyderabad) talks are written but still
+  `draft: true`. The reveal.js template is `static/slides/demo-deck/`; it has
+  no page in `content/talks/`, so it is reachable only by its direct URL.
 - **Notes.** The structure is built; the collection isn't. Three sample notes
   exist (`notes/ml/bias-variance`, `notes/ml/svm`,
   `notes/systems/url-shortener`) to demonstrate the three note shapes —

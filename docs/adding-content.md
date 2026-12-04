@@ -102,6 +102,9 @@ often needlessly large.
 build step: reveal.js loads from a CDN, and the slides are markdown inside a
 `<textarea>` in the middle of the file. Open it in a browser and it is a deck.
 
+It has no page in `content/talks/`, so it never appears in a list — it is a
+file to copy, not a talk. Open it directly at `/slides/demo-deck/`.
+
 1. Copy the folder: `cp -r static/slides/demo-deck static/slides/my-talk`
 2. Open `static/slides/my-talk/index.html` and find the line
    `YOUR SLIDES START HERE`. Everything from there to `YOUR SLIDES END HERE`
