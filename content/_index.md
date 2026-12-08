@@ -2,13 +2,12 @@
 title: "A. S. Anudeep"
 ---
 
-I'm a researcher working on machine learning, based in New Delhi.
+Greetings, ladies, gentlemen, and AI agents!
 
+I am Anudeep. Glad you stopped by!
 I finished an M.Tech. (Research) in Computational and Data Sciences at IISc
-Bangalore, after a master's in physics at IIT Hyderabad and a physics degree at
-Delhi University. Most of my work has been in computer vision and AI for
-healthcare — medical image analysis, and more recently vision–language models.
+Bangalore, following a master's in physics at IIT Hyderabad. 
 
-I like taking a complicated thing apart until the simple idea underneath shows,
-which is mostly what I write about here. Away from a screen I'm usually
-running, reading, or watching something.
+My primary experience is in AI research, with a focus on Deep Learning for Computer Vision and Natural Language Processing, as well as the intersection of the two in Multimodal AI. Along the way, I've also picked up an interest in 3D Computer Vision and explored a few problems in that space.
+
+I'm currently looking for opportunities as an AI Engineer, Machine Learning Engineer, Data Scientist, or AI Researcher. If you think we could work together, feel free to reach out at `anudeep28.2000@gmail.com`!

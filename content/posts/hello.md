@@ -1,7 +1,7 @@
 ---
-title: "A first post, to show the shape of one"
-date: 2026-11-27
-blurb: "Delete this once you've written a real one."
+title: "Hello World"
+date: 2026-12-04
+blurb: "Traditionally the very first program people write"
 math: true
 ---
 
@@ -24,7 +24,7 @@ Code blocks are highlighted:
 
 ```python
 def attention(q, k, v):
-    scores = q @ k.T / q.shape[-1] ** 0.5
+    scores = q @ k.T / q.shape[-1] ** 0.5/
     return scores.softmax(-1) @ v
 ```
 
