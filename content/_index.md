@@ -4,10 +4,15 @@ title: "A. S. Anudeep"
 
 Greetings, ladies, gentlemen, and AI agents!
 
-I am Anudeep. Glad you stopped by!
-I finished an M.Tech. (Research) in Computational and Data Sciences at IISc
-Bangalore, following a master's in physics at IIT Hyderabad. 
+I am Anudeep. I have an M.Tech. from the Department of Computational and Data
+Sciences at IISc Bangalore, and before that an M.S. in physics from IIT
+Hyderabad.
 
-My primary experience is in AI research, with a focus on Deep Learning for Computer Vision and Natural Language Processing, as well as the intersection of the two in Multimodal AI. Along the way, I've also picked up an interest in 3D Computer Vision and explored a few problems in that space.
+My experience is in AI research, mostly deep learning for computer vision and
+natural language processing, and the place the two meet in multimodal AI. Along
+the way I picked up an interest in 3D computer vision and worked on a few
+problems there.
 
-I'm currently looking for opportunities as an AI Engineer, Machine Learning Engineer, Data Scientist, or AI Researcher. If you think we could work together, feel free to reach out at `anudeep28.2000@gmail.com`!
+I'm looking for work as an AI engineer, machine learning engineer, data
+scientist or AI researcher. If you think we could work together, reach out at
+`anudeep28.2000@gmail.com`.
