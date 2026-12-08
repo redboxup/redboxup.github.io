@@ -2,7 +2,7 @@
 title: "Parameter-efficient adaptation for medical foundation models"
 date: 2026-06-30
 blurb: "Adapting CLIP to multi-label medical classification through prompts, and benchmarking five ways of doing it."
-draft: true
+# draft: true
 # code: https://github.com/...
 ---
 

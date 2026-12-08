@@ -2,7 +2,7 @@
 title: "Orientation bias in feed-forward 3D models"
 date: 2026-11-30
 blurb: "We show Feed-forward 3D reconstruction breaks when the camera is rotated. Along with this we propose a simple test-time fix"
-draft: true
+# draft: true
 # code: https://github.com/...
 ---
 

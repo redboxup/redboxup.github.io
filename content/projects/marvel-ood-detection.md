@@ -2,7 +2,7 @@
 title: "MARVEL: out-of-distribution detection on long-tailed data"
 date: 2025-12-31
 blurb: "Knowing when a classifier is looking at something it was never trained on, when the training set is also badly imbalanced."
-draft: true
+# draft: true
 code: https://github.com/redboxup/marvel
 ---
 

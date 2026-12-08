@@ -2,7 +2,7 @@
 title: "Flexible feed-forward 4D Gaussian reconstruction"
 date: 2026-10-31
 blurb: "One trained model, with the capacity–cost trade-off chosen at inference instead of at training time."
-draft: true
+# draft: true
 # code: https://github.com/...
 ---
 

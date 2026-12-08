@@ -2,7 +2,7 @@
 title: "An enterprise knowledge assistant with RAG"
 date: 2024-08-31
 blurb: "Conversational question answering over a thousand internal documents, built end to end."
-draft: true
+# draft: true
 # code: https://github.com/...
 ---
 
