@@ -3,6 +3,7 @@ title: "Hello World"
 date: 2026-12-04
 blurb: "Traditionally the very first program people write"
 math: true
+draft: true
 ---
 
 This file is `content/posts/hello.md`. It exists so you can see what the parts
