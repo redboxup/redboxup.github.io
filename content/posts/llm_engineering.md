@@ -12,13 +12,13 @@ First, this has been done before, and arguably much better than I ever could, by
 Second, with the current state of AI agents, implementing something like this is hardly a challenge anymore.
 Any agent worth its salt could probably one-shot the entire repository.
 
-So, why bother spending weeks doing something that Opus 5.5 running at medium effort can do (probably much better) than the garbage I'm going to churn out?
+So, why even bother with this?
 
 ## Why does this exist? Why am I doing this?
 Surprise, surprise! The point of the "Build and Train LLM" blog series is *not* to build or train an LLM. 
 It's *for me* to learn what actually goes into building one.
 
-To give you a quick introduction about myself, I've been working in AI research for a while now. 
+To give you a quick introduction about myself, I've been working in AI research for a couple of years now. 
 I've become quite comfortable working with deep learning models, experimenting with architectures, and designing training pipelines.
 
 However, a lot of the underlying engineering has always been abstracted away.
