@@ -1,0 +1,46 @@
+{{/* ============================================================
+     The interactive GPT-2 tokeniser figure.
+
+     Write this in a post:          {{< tokeniser >}}
+     Or with your own default text: {{< tokeniser "some text" >}}
+
+     The heavy part — static/js/gpt2-bpe.js and the 456 KB merge
+     list — is requested here rather than in baseof.html, so a
+     page without this shortcode never downloads either of them.
+     Both are fetched once even if the figure appears twice.
+     ============================================================ */}}
+
+{{ $default := .Get 0 | default "Tokenisation is annoying, but a strawberry has 3 r's." }}
+
+<figure class="tok-figure" data-merges="{{ "/data/gpt2-merges.txt" | relURL }}">
+  <label class="tok-label" for="tok-{{ .Ordinal }}">Type anything</label>
+
+  {{/* readonly until the merge list has loaded, so the box can
+       never look live while it is still inert. The script
+       removes the attribute when it is ready. */}}
+  <textarea
+    class="tok-input"
+    id="tok-{{ .Ordinal }}"
+    rows="2"
+    spellcheck="false"
+    readonly
+  >{{ $default }}</textarea>
+
+  {{/* "Tokenised" on the left, the count on the right. The count
+       keeps the class the script already looks for, so moving it
+       up here needs no change to gpt2-bpe.js. aria-live means a
+       screen reader hears the number change as you type. */}}
+  <div class="tok-outhead">
+    <span>Tokenised</span>
+    <span class="tok-count" aria-live="polite">loading the merge list…</span>
+  </div>
+
+  {{/* Before the script runs this shows the text unsplit, which
+       is also what a reader with JavaScript off sees. */}}
+  <div class="tok-out"><span class="tok">{{ $default }}</span></div>
+</figure>
+
+{{ if not (.Page.Scratch.Get "tokeniser-loaded") }}
+  {{ .Page.Scratch.Set "tokeniser-loaded" true }}
+  <script src="{{ "/js/gpt2-bpe.js" | relURL }}" defer></script>
+{{ end }}

@@ -551,3 +551,102 @@ th {
     margin-top: 0;
   }
 }
+
+/* ============================================================
+   TOKENISER FIGURE
+
+   The interactive box in the tokenisation post, drawn by
+   static/js/gpt2-bpe.js. Token colours are tints of --accent,
+   so the figure follows the dials in :root like everything
+   else and holds no colours of its own.
+   ============================================================ */
+
+/* A panel of slightly deeper paper rather than a bordered box, so
+   the figure reads as part of the page instead of an object sitting
+   on it. The fill is kept local to this figure rather than added to
+   the :root dials — it is one figure's surface, not a site colour.
+   If a second figure ever wants it, promote it to :root then.
+
+   #f2efe7 is L* 94.5, which leaves 7.5 L* between the panel and the
+   token tints below (L* 87). Deepen it much further and the tints
+   stop separating from their own background. */
+.tok-figure {
+  margin: 2rem 0;
+  padding: 1rem 1.1rem 0.9rem;
+  background: #f2efe7;
+  border-radius: 4px;
+}
+
+.tok-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.tok-input {
+  width: 100%;
+  font: 400 0.95rem/1.5 var(--mono);
+  color: var(--ink);
+  /* True paper on the deeper panel: the input stays the lightest
+     thing in the figure, which is what makes it look typeable. */
+  background: var(--paper);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 0.5rem 0.6rem;
+  resize: vertical;
+}
+
+.tok-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* The line above the tokens: "Tokenised" on the left, the running
+   count on the right. Putting the count here rather than in a
+   caption underneath means the figure gains the second label
+   without getting any taller. */
+.tok-outhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The count, and on failure the error message, which is why this
+   is allowed to wrap. */
+.tok-count {
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+/* The split text. `break-all` because a token can end mid-word,
+   so there is no sensible place to break other than anywhere. */
+.tok-out {
+  margin-top: 0.3rem;
+  font: 400 1rem/2 var(--mono);
+  word-break: break-all;
+}
+
+.tok {
+  padding: 0.15rem 0.1rem;
+  border-radius: 2px;
+}
+
+/* Five hues, cycled by the script, ordered so that neighbouring
+   tokens are never neighbouring hues.
+
+   The trick that stops this looking like highlighter pens: every
+   tint is mixed to the SAME lightness (L* 87, against paper at
+   L* 96.6), so they differ in hue only. No token shouts louder
+   than the one beside it, and the ink keeps a ~10.8:1 contrast
+   on all five. If you add a sixth, match its lightness too —
+   that, not the hue, is what holds the set together. */
+.tok-c0 { background: #d2dcda; } /* teal   — the site accent */
+.tok-c1 { background: #e5d9c4; } /* ochre  */
+.tok-c2 { background: #d6dccc; } /* sage   */
+.tok-c3 { background: #e8d7cd; } /* clay   */
+.tok-c4 { background: #d8dadf; } /* indigo */

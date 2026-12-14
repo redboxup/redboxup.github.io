@@ -335,6 +335,35 @@ grep -nE '^[-+*][[:space:]]' content/notes/ml/svm.md
 Prose bullets will show up too — you're looking for lines that are obviously
 part of an equation.
 
+## The tokeniser figure
+
+A box the reader can type into, which splits the text the way GPT-2 does and
+colours each token. Used in the tokenisation post. To put one in a page:
+
+```markdown
+{{< tokeniser >}}                   <!-- the default sentence -->
+{{< tokeniser "your text here" >}}  <!-- your own starting text -->
+```
+
+Nothing else is needed — no front matter flag, and no `math: true` equivalent.
+The shortcode pulls in `/js/gpt2-bpe.js` itself, and only on pages that use it,
+the same way MathJax loads only where there is maths. Two figures on one page
+share a single copy of the script and the data.
+
+**The 456 KB file in `static/data/` is deliberate.** `gpt2-merges.txt` is
+GPT-2's list of 50,000 learnt merge rules. It cannot be computed or shrunk —
+without it there is no tokeniser — and it is the only way to get the real
+splits rather than an approximation. It gzips to about 206 KB and is fetched
+once, on that one page. It is not build output and must not be deleted.
+
+The splits are checked against OpenAI's own `tiktoken`, so if you change
+`gpt2-bpe.js`, verify the result rather than trusting that it looks plausible:
+a tokeniser that is subtly wrong looks completely fine.
+
+To change the figure's appearance, see the `TOKENISER FIGURE` block at the
+bottom of `assets/css/main.css`. The five token colours are tints matched to
+one lightness; if you add a sixth, match its lightness too.
+
 ## Drafts
 
 `draft: true` keeps a page off the live site. `hugo server` shows drafts by
