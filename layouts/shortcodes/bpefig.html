@@ -1,0 +1,41 @@
+{{/* ============================================================
+     One BPE experiment figure, by its ID on the preview page.
+
+     Write this in a post:   {{< bpefig "3A" >}}
+
+     Moving a figure to another post (or an appendix) is moving
+     this one line.
+
+     The figures are drawn by the plotting code in the CS336 repo
+     (scripts/bpe_plots) and copied here by
+         plot_bpe_experiments.py --hugo <this site>
+     which owns, and overwrites, these files — don't edit them here:
+         assets/bpe-figures/<ID>.html   the figure itself
+         assets/css/bpe-figs.css        its styles
+         static/js/bpe-figs.js          hover on the static figures
+         static/js/bpe-explore.js       the explorers (IDs ending X/Y)
+         static/data/bpe/               the explorers' data
+
+     Like the tokeniser, the stylesheet and scripts are requested
+     here rather than in baseof.html, so a page without a figure
+     never downloads them, and a page with many loads them once.
+     ============================================================ */}}
+
+{{ $id := .Get 0 }}
+
+{{ if not (.Page.Scratch.Get "bpefig-loaded") }}
+  {{ .Page.Scratch.Set "bpefig-loaded" true }}
+  {{ with resources.Get "css/bpe-figs.css" | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" />
+  {{ end }}
+  <script src="{{ "/js/bpe-figs.js" | relURL }}" defer></script>
+  <script src="{{ "/js/bpe-explore.js" | relURL }}" defer></script>
+{{ end }}
+
+{{/* A wrong ID stops the build with a message, rather than
+     leaving a silent gap in the post. */}}
+{{ with resources.Get (printf "bpe-figures/%s.html" $id) }}
+  {{ .Content | safeHTML }}
+{{ else }}
+  {{ errorf "bpefig: no figure %q (there is no assets/bpe-figures/%s.html) at %s" $id $id $.Position }}
+{{ end }}

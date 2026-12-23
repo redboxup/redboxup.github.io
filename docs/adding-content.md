@@ -364,6 +364,43 @@ To change the figure's appearance, see the `TOKENISER FIGURE` block at the
 bottom of `assets/css/main.css`. The five token colours are tints matched to
 one lightness; if you add a sixth, match its lightness too.
 
+## The BPE experiment figures
+
+The charts and explorers from the tokeniser-training experiments. Each has an
+ID (1A, 3X, …), the same IDs as on the preview page. To put one in a page:
+
+```markdown
+{{< bpefig "3A" >}}
+```
+
+Moving a figure to another post, or to an appendix, is moving that one line. A
+wrong ID stops the build with a message naming it.
+
+**These figures are made elsewhere.** They are drawn by the plotting code in the
+CS336 repo (`scripts/bpe_plots/`, see its `HANDOFF.md`) and copied here by
+
+```bash
+.venv/bin/python scripts/plot_bpe_experiments.py ~/bpe_results/bpe_experiments --hugo ~/Desktop/stuff/redboxup.github.io
+```
+
+run from that repo. The copy owns these files and overwrites them each time, so
+change a figure there, not here:
+
+- `assets/bpe-figures/<ID>.html`: the figures themselves
+- `assets/css/bpe-figs.css`: their styles
+- `static/js/bpe-figs.js`, `static/js/bpe-explore.js`: hover, and the explorers
+- `static/data/bpe/`: the explorers' data
+
+Like the tokeniser, the shortcode pulls in the stylesheet and both scripts
+itself, once per page, and only on pages that use a figure.
+
+**The styles are in their own file, not in `main.css`.** That is an exception
+to the one-stylesheet rule, for two reasons. The file is generated and is
+replaced on every export, so pasting it into `main.css` would mean hand-merging
+it after every rerun. And it is ~300 lines that every other page would
+otherwise download. It is scoped to the figures and takes the colours and fonts
+from `main.css`'s `:root`, so changing a dial there still changes the figures.
+
 ## Drafts
 
 `draft: true` keeps a page off the live site. `hugo server` shows drafts by

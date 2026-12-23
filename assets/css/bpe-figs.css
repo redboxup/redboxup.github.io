@@ -1,0 +1,316 @@
+/* ============================================================
+   bpe-figs.css: the BPE experiment figures ({{< bpefig "ID" >}}).
+
+   Generated: copied from scripts/bpe_plots/assets/bpe-figs.css in
+   the CS336 repo by plot_bpe_experiments.py --hugo. Edit it there
+   and export again; changes made here are overwritten.
+
+   Loaded only on pages that use the shortcode. The colours, fonts
+   and measure come from main.css; this file adds the series
+   palettes and the figure layout, all scoped to the figures.
+   ============================================================ */
+
+
+/* --- phase colours (the site's dials come from main.css) ---- */
+:root {
+
+  /* phases (figures 2 and 5): one warm-grey ramp, light to dark.
+     Validated as an ordinal ramp on the paper colour. */
+  --ph-oth: #b0aa9f;
+  --ph-pre: #898379;
+  --ph-mrg: #55524c;
+}
+
+/* --- palettes ---------------------------------------------------
+   B (default): muted categorical. Validated for colour-vision
+     deficiency on every pair that ever shares a chart (worst
+     deutan dE 7.9, normal-vision dE >= 15, all >= 3:1 on paper).
+   A: the teal ramp from the earlier preview, plus a warm old heap.
+     Neighbouring teals are close (normal-vision dE ~9), so it leans
+     on the direct labels.
+   C: greys for the three naive implementations, ink for
+     incrementalbpe, rust for the old heap, the site's teal for the
+     fixed heap. Identity of the greys comes from labels only. */
+:root,
+.pal-b {
+  --c-min: #834c03;
+  --c-freq: #628110;
+  --c-par: #bd6d60;
+  --c-incr: #4f68ae;
+  --c-old: #8d356b;
+  --c-fixed: #03999f;
+  --c-firstfix: #7fc3c6;
+}
+.pal-a {
+  --c-min: #6faab2;
+  --c-freq: #4c8d96;
+  --c-par: #2d717c;
+  --c-incr: #155760;
+  --c-fixed: #053c45;
+  --c-old: #b4532a;
+  --c-firstfix: #8fbfc5;
+}
+.pal-c {
+  --c-min: #a8a399;
+  --c-freq: #a8a399;
+  --c-par: #a8a399;
+  --c-incr: #3f3d3a;
+  --c-old: #b4532a;
+  --c-fixed: #1a7a86;
+  --c-firstfix: #8fbcc2;
+}
+
+/* ================================================================
+   FIGURES
+   ================================================================ */
+
+.c-min { color: var(--c-min); }
+.c-freq { color: var(--c-freq); }
+.c-par { color: var(--c-par); }
+.c-incr { color: var(--c-incr); }
+.c-old { color: var(--c-old); }
+.c-fixed { color: var(--c-fixed); }
+.c-firstfix { color: var(--c-firstfix); }
+.ph-pre, .ph-pre-line { color: var(--ph-pre); }
+.ph-mrg { color: var(--ph-mrg); }
+.ph-oth { color: var(--ph-oth); }
+.ph-est { color: var(--ph-mrg); }
+.c-ink { color: var(--ink); }
+.c-muted { color: var(--muted); }
+
+.bpe-fig {
+  margin: 2.6rem 0;
+  --surface: var(--paper);
+}
+.bpe-fig svg.bpe {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 0;
+  font-family: var(--body);
+}
+.bpe-fig figcaption {
+  text-align: left;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+/* text inside the drawings; sizes are in viewBox units */
+.bpe text { fill: var(--ink); }
+.bpe .ti { font-size: 15px; font-weight: 600; }
+.bpe .st { font-size: 12.5px; fill: var(--muted); }
+.bpe .lg { font-size: 12px; fill: var(--muted); }
+.bpe .tk { font-family: var(--mono); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.bpe .ax { font-size: 12px; fill: var(--muted); }
+.bpe .dl, .bpe .vl { font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.bpe .vl-in { font-family: var(--mono); font-size: 11px; fill: var(--paper); }
+.bpe .nt { font-size: 11.5px; font-style: italic; }
+.bpe .nm { font-size: 11px; fill: var(--muted); }
+.bpe .pn { font-size: 12.5px; font-weight: 600; }
+.bpe .rl { font-size: 12.5px; }
+.bpe .big { font-family: var(--body); font-size: 30px; font-weight: 600; }
+.bpe .cv { font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.bpe .cell-dark { fill: var(--paper); }
+.bpe .cell-light { fill: var(--ink); }
+.bpe .cell-empty { fill: rgba(38, 38, 42, 0.04); }
+.bpe .tok { font-family: var(--mono); font-size: 11px; }
+.bpe .bigs { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bpe .tile-bg { fill: #f2efe7; }
+.bpe .ok { font-family: var(--mono); font-size: 12px; }
+
+/* a figure that is a table */
+.bpe-tablefig .tf-title { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+.bpe-tablefig .tf-sub { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.4; color: var(--muted); }
+.bpe-tablefig .scroll { overflow-x: auto; }
+.bpe-tablefig .bpe-data { font-size: 0.82rem; }
+.bpe-tablefig .bpe-data td.yes { color: var(--accent); }
+.bpe-tablefig .tf-line { margin: 0.4rem 0 0; font-size: 1rem; line-height: 1.55; }
+
+/* lines that are not data */
+.bpe .grid { stroke: var(--line); stroke-width: 1; }
+.bpe .base { stroke: #c2c2c2; stroke-width: 1; }
+.bpe .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+.bpe .stem { stroke: rgba(38, 38, 42, 0.22); stroke-width: 1.5; }
+.bpe .ring, .bpe .hollow, .bpe .hatch-bg { fill: var(--surface, var(--paper)); }
+.bpe .hit { fill: transparent; }
+.bpe .ghost { color: #d3cec4; }
+.bpe .faint { opacity: 0.35; }
+.bpe .raw { opacity: 0.2; }
+.bpe .area-faint { opacity: 0.2; }
+.bpe .area-soft { opacity: 0.14; }
+.bpe .tick-mark { stroke: currentColor; stroke-width: 1; opacity: 0.55; }
+
+/* the data table under every figure */
+.bpe-table { margin-top: 0.45rem; }
+.bpe-table summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--accent);
+  width: max-content;
+}
+.bpe-table .scroll { overflow-x: auto; }
+.bpe-data {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.bpe-data th, .bpe-data td {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.bpe-data th { font-weight: 600; }
+.bpe-data th.grp { text-align: center; font-family: var(--body); border-bottom: 1px solid rgba(38, 38, 42, 0.3); }
+.bpe-data .num { text-align: right; font-family: var(--mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+
+/* --- tier 1: the hover layer (bpe-figs.js adds .t1 to <html>) ---- */
+.t1 .bpe .lgi { cursor: pointer; }
+.t1 .bpe .lgi:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bpe .lgi.off { opacity: 0.35; }
+.bpe [data-series].off:not(.lgi) { opacity: 0.1; }
+.bpe.hl [data-series]:not(.lgi):not(.hl-on) { opacity: 0.16; }
+.bpe .xh-line { stroke: var(--ink); stroke-width: 1; opacity: 0.45; }
+.bpe .xh-dot { stroke: var(--surface, var(--paper)); stroke-width: 2; }
+.bpe .pt.on circle:not(.hit):not(.ring), .bpe path.on { filter: brightness(0.85); }
+.bpe:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.bpe-tip {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  max-width: 320px;
+  padding: 0.45rem 0.65rem 0.5rem;
+  background: var(--paper);
+  border: 1px solid rgba(38, 38, 42, 0.18);
+  border-radius: 4px;
+  box-shadow: 0 3px 12px rgba(38, 38, 42, 0.1);
+  font: 13px/1.45 var(--body);
+  color: var(--ink);
+}
+.bpe-tip[hidden] { display: none; }
+.bpe-tip .h { font-weight: 600; }
+.bpe-tip .s { color: var(--muted); font-size: 12px; }
+.bpe-tip .r { display: flex; align-items: baseline; gap: 0.5rem; justify-content: space-between; }
+.bpe-tip .r span:first-child { display: inline-flex; align-items: baseline; gap: 0.35rem; }
+.bpe-tip .sw { width: 9px; height: 9px; border-radius: 2px; background: currentColor; flex: none; transform: translateY(1px); }
+.bpe-tip .r .v { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+.bpe-tip .r .lab { color: var(--ink); }
+
+/* --- tier 2: explorers ----------------------------------------- */
+.bpe-x {
+  margin: 2.6rem 0;
+  padding: 1rem 1.1rem 0.9rem;
+  background: #f2efe7;
+  border-radius: 4px;
+  --surface: #f2efe7;
+}
+.bpe-x h4 { margin: 0 0 0.15rem; font-size: 1rem; font-weight: 600; }
+.bpe-x .xsub { margin: 0 0 0.7rem; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+.bpe-x .ctl { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; margin-bottom: 0.6rem; font-size: 0.85rem; }
+.bpe-x .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid rgba(38, 38, 42, 0.2); border-radius: 4px; overflow: hidden; }
+.bpe-x .seg button {
+  font: 0.8rem/1 var(--body);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid rgba(38, 38, 42, 0.14);
+  padding: 0.45rem 0.6rem;
+  min-height: 32px;
+  cursor: pointer;
+}
+.bpe-x .seg button:last-child { border-right: 0; }
+.bpe-x .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.bpe-x .seg button:focus-visible, .bpe-x input:focus-visible, .bpe-x select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bpe-x .lab { color: var(--muted); }
+.bpe-x select { font: 0.85rem var(--body); padding: 0.3rem 0.4rem; background: var(--paper); border: 1px solid rgba(38, 38, 42, 0.2); border-radius: 3px; color: var(--ink); }
+.bpe-x input[type="range"] { accent-color: var(--accent); width: min(100%, 320px); }
+.bpe-x .plot { position: relative; }
+.bpe-x .plot svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--body); }
+.bpe-x .note { font-size: 0.8rem; color: var(--muted); margin-top: 0.45rem; line-height: 1.45; }
+.bpe-x .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem; margin: 0.4rem 0 0.7rem; }
+.bpe-x .tile { background: var(--paper); border-radius: 3px; padding: 0.5rem 0.65rem; }
+.bpe-x .tile .k { font-size: 0.78rem; color: var(--muted); }
+.bpe-x .tile .v { font: 600 1.35rem/1.2 var(--body); font-variant-numeric: tabular-nums; }
+.bpe-x .tile .d { font-size: 0.78rem; color: var(--muted); }
+.bpe-x table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.bpe-x th, .bpe-x td { padding: 0.3rem 0.45rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.bpe-x th { font-weight: 600; cursor: pointer; user-select: none; }
+.bpe-x td.num, .bpe-x th.num { text-align: right; font-family: var(--mono); font-size: 0.74rem; }
+.bpe-x .scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+/* scroll shadows: a soft shade on whichever side has more table past the edge. The two card-coloured
+   covers scroll with the table ("local") and hide each shade once that end is reached. Plain CSS. */
+.bpe-x .scroll {
+  background:
+    linear-gradient(to right, #f2efe7 40%, rgba(242, 239, 231, 0)) left / 28px 100% no-repeat local,
+    linear-gradient(to left, #f2efe7 40%, rgba(242, 239, 231, 0)) right / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(38, 38, 42, 0.16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(38, 38, 42, 0.16), transparent) right / 12px 100% no-repeat scroll;
+}
+.bpe-x .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: currentColor; margin-right: 0.35rem; flex: none; }
+.bpe-x [hidden] { display: none !important; }
+.bpe-x .grp { display: inline-flex; flex-wrap: wrap; gap: 0.35rem 0.45rem; align-items: center; }
+.bpe-x select { font-size: 1rem; }
+/* series buttons: they are also the legend; separate pills, so a wrapped row still reads */
+.bpe-x .seg.tog { border: 0; border-radius: 0; overflow: visible; gap: 0.35rem; }
+.bpe-x .tog button { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid rgba(38, 38, 42, 0.2); border-radius: 4px; }
+.bpe-x .tog button:last-child { border-right: 1px solid rgba(38, 38, 42, 0.2); }
+.bpe-x .tog .swatch { margin: 0; }
+.bpe-x .tog button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+.bpe-x .tog button[aria-pressed="false"] { color: var(--muted); }
+.bpe-x .tog button[aria-pressed="false"] .swatch { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+.bpe-x button.plain { font: inherit; color: var(--accent); background: none; border: 0; padding: 0.2rem 0.1rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.bpe-x button.plain:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (pointer: coarse) {
+  .bpe-x .seg button, .bpe-x button.plain, .bpe-x select { min-height: 44px; }
+}
+.bpe-x .chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.bpe-x .chk input:disabled, .bpe-x .chk input:disabled + label { opacity: 0.45; cursor: default; }
+/* a label that sits over grid lines: paint a band of the card colour behind it */
+.bpe-x text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.bpe-x .big-out { font: 600 1rem var(--mono); min-width: 3.2em; font-variant-numeric: tabular-nums; }
+/* legend row drawn in HTML */
+.bpe-x .xlegend { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.8rem; color: var(--muted); margin: 0 0 0.4rem; }
+.bpe-x .xlegend:empty { display: none; }
+.bpe-x .li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.bpe-x .lsw { display: inline-block; flex: none; }
+.bpe-x .lsw.sq { width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
+.bpe-x .lsw.dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.bpe-x .lsw.line { width: 16px; height: 2px; background: currentColor; }
+.bpe-x .lsw.thin { width: 16px; height: 1px; background: currentColor; opacity: 0.6; }
+.bpe-x .lsw.dash { width: 16px; border-top: 1.5px dashed currentColor; }
+.bpe-x .lsw.hatch { width: 9px; height: 9px; border-radius: 2px; background: repeating-linear-gradient(45deg, currentColor 0 2px, transparent 2px 4px); }
+.bpe-x .lsw.tint { opacity: 0.35; }
+/* marks only the explorers use */
+.bpe-x .idle { fill: none; stroke: rgba(38, 38, 42, 0.28); stroke-dasharray: 2 2; }
+.bpe-x .zoomband { fill: rgba(23, 97, 107, 0.12); }
+.bpe-x .xz { touch-action: pan-y; cursor: crosshair; }
+.bpe-x .lanes { margin-bottom: 0.7rem; }
+.bpe-x .plot svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bpe-x .tile .k { display: flex; align-items: center; gap: 0.35rem; }
+.bpe-x .tile .k .swatch { margin: 0; }
+/* the call-tree icicle */
+.bpe-x .lib { color: #a39d92; }
+.bpe-x .node { cursor: pointer; }
+.bpe-x .node .tint { fill-opacity: 0.32; }
+.bpe-x .node:hover .tint, .bpe-x .node.on .tint { fill-opacity: 0.55; }
+.bpe-x .crumbs { display: flex; flex-wrap: wrap; gap: 0.1rem 0.4rem; align-items: center; font-size: 0.82rem; margin: 0 0 0.4rem; }
+.bpe-x .crumbs .sep { color: var(--muted); }
+.bpe-x .crumbs .here { font-weight: 600; }
+/* the all-runs table */
+.bpe-x thead th { position: sticky; top: 0; background: #f2efe7; }
+.bpe-x th button.plain { color: var(--ink); text-decoration: none; font-weight: 600; padding: 0; white-space: nowrap; }
+.bpe-x th.num { font-family: var(--body); font-size: 0.78rem; }  /* headings in the text face; only the numbers are monospaced */
+
+@media (prefers-reduced-motion: reduce) {
+  .bpe-x * { transition: none !important; }
+}
+
+.bpe-x, .bpe-x * { min-width: 0; }
