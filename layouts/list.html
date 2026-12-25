@@ -1,31 +1,69 @@
 {{/* ============================================================
-     A section index: /posts/, /projects/, /talks/
+     A section index: /posts/, /projects/, /talks/ — or the landing
+     page of a multi-page post (a folder inside posts/ with an
+     _index.md; see single.html for its other pages).
 
      Not /notes/ — that section has its own templates in layouts/notes/,
      because it is organised by subject rather than by date.
      ============================================================ */}}
 
 {{ define "main" }}
-  <article class="page">
-    <h1>{{ .Title }}</h1>
 
-    {{/* Any text written in that section's _index.md shows up here. */}}
-    {{ with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
+  {{/* Same test as single.html. On a folder's own page,
+       .CurrentSection is the folder itself, so this asks: is this a
+       top-level folder like /posts/, or one inside it? */}}
+  {{ if ne .CurrentSection.RelPermalink .FirstSection.RelPermalink }}
 
-    {{ with .Pages }}
-      <section class="archive">
-        {{ range . }}
-          <article class="entry">
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-            <div class="entry-body">
-              <h3><a href="{{ .Params.external | default .RelPermalink }}">{{ .Title }}</a></h3>
-              {{ with .Params.blurb }}<p>{{ . }}</p>{{ end }}
-            </div>
-          </article>
-        {{ end }}
-      </section>
-    {{ else }}
-      <p class="muted">Nothing here yet.</p>
-    {{ end }}
-  </article>
+    {{/* -------- the landing page of a multi-page post -------- */}}
+    {{/* Like an ordinary post — title, date, blurb, then whatever
+         the folder's _index.md says — with the contents sidebar
+         beside it and a link on to the first page. */}}
+    <div class="note-layout">
+      {{ partial "notes-aside.html" . }}
+
+      <article class="page">
+        <header class="page-header">
+          <h1>{{ .Title }}</h1>
+          <p class="page-meta">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+            {{ with .Params.blurb }}<span class="page-blurb">{{ . }}</span>{{ end }}
+          </p>
+        </header>
+
+        {{ .Content }}
+
+        {{ partial "notes-pager.html" (dict "page" . "section" . "landing" true) }}
+      </article>
+    </div>
+
+  {{ else }}
+
+    {{/* ------------- /posts/, /projects/, /talks/ ------------- */}}
+    <article class="page">
+      <h1>{{ .Title }}</h1>
+
+      {{/* Any text written in that section's _index.md shows up here. */}}
+      {{ with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
+
+      {{/* `.Pages` is the folder's direct contents: each post, and
+           each multi-page post once, as its landing page. */}}
+      {{ with .Pages }}
+        <section class="archive">
+          {{ range . }}
+            <article class="entry">
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+              <div class="entry-body">
+                <h3><a href="{{ .Params.external | default .RelPermalink }}">{{ .Title }}</a></h3>
+                {{ with .Params.blurb }}<p>{{ . }}</p>{{ end }}
+              </div>
+            </article>
+          {{ end }}
+        </section>
+      {{ else }}
+        <p class="muted">Nothing here yet.</p>
+      {{ end }}
+    </article>
+
+  {{ end }}
+
 {{ end }}

@@ -3,6 +3,8 @@
 
      Used by both notes/list.html (a subject page) and
      notes/single.html (one note), so the list is written once.
+     Multi-page posts use it too (list.html and single.html): there
+     the "subject" is the post's folder, and works the same way.
 
      `.` is whichever page we are on. The list should always be the
      notes of the *subject* that page belongs to, so:
@@ -22,7 +24,7 @@
 <details class="note-aside" open>
   <summary>Contents</summary>
 
-  <nav class="note-nav" aria-label="Notes in {{ $subject.Title }}">
+  <nav class="note-nav" aria-label="Contents of {{ $subject.Title }}">
     <p class="note-nav-title">
       <a href="{{ $subject.RelPermalink }}">{{ $subject.Title }}</a>
     </p>

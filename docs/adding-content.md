@@ -61,6 +61,64 @@ page is created on this site.
 blocks, headings, quotes. Copy it as a starting point, or delete it once real
 posts exist.
 
+## A post in several pages
+
+When a post gets too long for one page, make it a folder. It then works like a
+notes subject: a landing page, the other pages listed in a sidebar, and
+previous / next links at the bottom of each page. The tokenisation post is the
+working example.
+
+```
+content/posts/llm_engineering_tokenization/
+  _index.md               the landing page → /posts/llm_engineering_tokenization/
+  text-representation.md  → /posts/llm_engineering_tokenization/text-representation/
+  byte-pair-encoding.md
+  minimal-bpe.md
+  ...
+```
+
+`_index.md` takes the place of the single post file. It holds the post's front
+matter, its opening text, and the reading order:
+
+```yaml
+---
+title: "LLM101: Tokenisation"
+date: 2026-12-25
+blurb: "One tokenisation to rule them all"
+order:
+  - group: Background
+    notes:
+      - text-representation
+      - byte-pair-encoding
+  - group: Scaling BPE
+    notes:
+      - minimal-bpe
+---
+```
+
+`order:` is exactly the notes format, the `notes:` key included, and behaves
+the same way: a flat list or groups, a page you forget to list appears at the
+top of the sidebar, and a name with no matching file prints a build warning.
+See "Adding a note" below.
+
+Each page needs only a `title`, plus `math: true` if it has maths. Give it no
+`date`: the date is shown once, on the landing page. A `blurb` is optional and
+shows under the page's title.
+
+What happens without any further setup:
+
+- The post is listed **once**, as its landing page, on the home page and on
+  `/posts/`. Its pages are reached through the sidebar.
+- The landing page's "next" link goes to the first page, and the first page's
+  "previous" link goes back to the landing page.
+- MathJax and the figure scripts load per page, so a page without figures stays
+  light.
+
+To turn a long post into one: make a folder with the post's filename (minus
+`.md`), move the front matter and the opening into `_index.md`, cut each part
+into its own file, and delete the old file. Because the folder has the old
+file's name, the post's address doesn't change.
+
 ## Adding a talk with slides
 
 1. Put the deck in `static/slides/`. A PDF is fine and needs nothing else:

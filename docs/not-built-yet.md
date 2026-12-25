@@ -54,6 +54,11 @@ figures that need interaction. See `decisions.md`.
 
 ## Site odds and ends
 
+- **The RSS feed lists the wrong pages.** Hugo's built-in feed lists every
+  regular page: the notes, dated 1 January 0001, and each page of a multi-page
+  post, also undated, while a multi-page post's landing page is missing. A
+  small custom feed template listing the same entries as the home page's News
+  would fix all three. See `decisions.md`, 2026-12-25.
 - **No `favicon`.** The browser tab shows a default icon.
 - **No social preview image.** Links to the site in chat apps won't show a card.
   Needs an `og:image` meta tag and an image in `static/`.

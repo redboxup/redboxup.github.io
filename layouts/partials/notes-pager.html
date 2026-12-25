@@ -1,0 +1,54 @@
+{{/* ============================================================
+     The previous / next links at the bottom of a page, through a
+     reading order. Used by:
+
+       notes/single.html   a note, walking its subject's notes
+       single.html         one page of a multi-page post
+       list.html           a multi-page post's landing page
+
+     Takes a dict:
+
+         page      the page being drawn
+         section   the folder whose `order:` is the reading order
+         landing   true to put the folder's own page first, so a
+                   multi-page post reads landing page → first page
+                   → ... A notes subject leaves this out: its page
+                   is a contents page, and its first note has no
+                   "previous".
+
+     The order comes from notes-order.html, the same as the sidebar,
+     flattened: the pager walks straight through the sub-groups
+     rather than stopping at each heading. Computing the order here
+     independently is how the two would drift apart.
+     ============================================================ */}}
+
+{{ $page := .page }}
+
+{{ $pages := slice }}
+{{ if .landing }}
+  {{ $pages = $pages | append .section }}
+{{ end }}
+{{ range partial "notes-order.html" .section }}
+  {{ range .pages }}
+    {{ $pages = $pages | append . }}
+  {{ end }}
+{{ end }}
+
+{{/* Find this page's position in the reading order, then take
+     the one before and the one after. */}}
+{{ $i := 0 }}
+{{ range $n, $p := $pages }}
+  {{ if eq $p.RelPermalink $page.RelPermalink }}{{ $i = $n }}{{ end }}
+{{ end }}
+
+{{ $prev := false }}
+{{ $next := false }}
+{{ if gt $i 0 }}{{ $prev = index $pages (sub $i 1) }}{{ end }}
+{{ if lt $i (sub (len $pages) 1) }}{{ $next = index $pages (add $i 1) }}{{ end }}
+
+{{ if or $prev $next }}
+  <nav class="note-pager">
+    <span>{{ with $prev }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}</span>
+    <span>{{ with $next }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}</span>
+  </nav>
+{{ end }}

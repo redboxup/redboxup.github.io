@@ -1,26 +1,67 @@
 {{/* ============================================================
-     One post, note, project or talk.
+     One post, project or talk — or one page of a multi-page post.
+
+     A multi-page post is a folder inside posts/ with an _index.md;
+     that file is its landing page, drawn by list.html. The pages in
+     the folder get the notes section's contents sidebar and its
+     previous / next links, and no date of their own, since the date
+     is on the landing page. See docs/adding-content.md.
      ============================================================ */}}
 
 {{ define "main" }}
-  <article class="page">
-    <header class="page-header">
-      <h1>{{ .Title }}</h1>
-      <p class="page-meta">
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
-        {{ with .Params.blurb }}<span class="page-blurb">{{ . }}</span>{{ end }}
-      </p>
 
-      {{/* Optional buttons. Put `slides: /slides/my-deck.pdf` or
-           `code: https://github.com/...` in the front matter to show these. */}}
-      {{ if or .Params.slides .Params.code }}
-        <p class="page-actions">
-          {{ with .Params.slides }}<a href="{{ . | relURL }}">Slides →</a>{{ end }}
-          {{ with .Params.code }}<a href="{{ . }}">Code →</a>{{ end }}
+  {{/* Which kind of page is this?
+       .CurrentSection  the folder this page is in
+       .FirstSection    the top-level folder: posts, projects, talks
+       For an ordinary post both are posts/. They differ only when
+       the page is one folder deeper, inside a multi-page post.
+       list.html makes the same test for the landing page. */}}
+  {{ if ne .CurrentSection.RelPermalink .FirstSection.RelPermalink }}
+
+    {{/* ---------- one page of a multi-page post ---------- */}}
+    <div class="note-layout">
+      {{ partial "notes-aside.html" . }}
+
+      <article class="page">
+        <header class="page-header">
+          <h1>{{ .Title }}</h1>
+          {{ with .Params.blurb }}
+            <p class="page-meta"><span class="page-blurb">{{ . }}</span></p>
+          {{ end }}
+        </header>
+
+        {{ .Content }}
+
+        {{/* `landing` puts the landing page first in the sequence,
+             so the first page's "previous" link leads back to it. */}}
+        {{ partial "notes-pager.html" (dict "page" . "section" .CurrentSection "landing" true) }}
+      </article>
+    </div>
+
+  {{ else }}
+
+    {{/* ---------- an ordinary post, project or talk ---------- */}}
+    <article class="page">
+      <header class="page-header">
+        <h1>{{ .Title }}</h1>
+        <p class="page-meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+          {{ with .Params.blurb }}<span class="page-blurb">{{ . }}</span>{{ end }}
         </p>
-      {{ end }}
-    </header>
 
-    {{ .Content }}
-  </article>
+        {{/* Optional buttons. Put `slides: /slides/my-deck.pdf` or
+             `code: https://github.com/...` in the front matter to show these. */}}
+        {{ if or .Params.slides .Params.code }}
+          <p class="page-actions">
+            {{ with .Params.slides }}<a href="{{ . | relURL }}">Slides →</a>{{ end }}
+            {{ with .Params.code }}<a href="{{ . }}">Code →</a>{{ end }}
+          </p>
+        {{ end }}
+      </header>
+
+      {{ .Content }}
+    </article>
+
+  {{ end }}
+
 {{ end }}

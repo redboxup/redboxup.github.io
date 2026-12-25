@@ -365,3 +365,52 @@ precisely so they cannot disagree again.
 **Consequence:** group names are presentation only. Nothing else reads them, and
 the prose reading order in `_index.md` repeats them by hand — if you rename a
 group, rename it in both places.
+
+---
+
+## 2026-12-25 — Multi-page posts, built from the notes parts
+
+**Decided:** A post can be a folder. `content/posts/<post>/_index.md` is its
+landing page, and every other file in the folder is one page of it, with the
+notes sidebar and previous / next links. The tokenisation post was the first,
+split into nine pages.
+
+**Why:** That post reached ~700 lines and ~60 figures and was still growing.
+The notes section already had every part this needed — the sidebar, the
+`order:` list with groups, the pager — so a multi-page post reuses them rather
+than adding new ones. No new CSS: the notes styles apply unchanged.
+
+**How a page knows it is part of one:** `list.html` and `single.html` compare
+`.CurrentSection` (the folder a page is in) with `.FirstSection` (posts,
+projects or talks). They differ only one folder down. So a folder of pages
+needs no flag in its front matter.
+
+**The trap, same shape as the notes one:** the home page used to list
+`site.RegularPages`. That would list every page of a multi-page post as its own
+entry and leave out the landing page, which is a section page, not a regular
+one. It now merges each section's `.Pages`, the same list `/posts/` shows, so a
+multi-page post appears once. There's a comment on the line in `home.html`.
+
+**Rejected:**
+
+- **`cascade: type: notes` in the post's `_index.md`**, which renders it with
+  the notes templates and needs no template changes at all. Rejected because it
+  makes a post a note in everything but its address: no date, and any later
+  change to notes (a `confidence` badge, say) would land on posts too. It is
+  also the kind of trick nobody can understand without being told.
+- **A series of separate posts**, one per part. No shared sidebar, nine entries
+  on the home page, and no single place that holds the reading order.
+- **One long page with a contents list at the top.** Keeps one address, but the
+  page stays 700 lines long and loads every figure script and MathJax at once.
+
+**Cost accepted:** about 120 lines of templates, half of them comments, across
+`list.html`, `single.html`, `home.html` and a new `partials/notes-pager.html`.
+The pager moved out of `notes/single.html` into that partial so notes and posts
+share one copy; the notes pages build the same as before. The partials keep
+their `notes-` names, and `order:` groups keep the `notes:` key, though posts
+now use them too: renaming them would touch every notes subject and change
+nothing a reader sees.
+
+**Known gap:** Hugo's built-in RSS feed lists regular pages only. So the feed
+shows each page of a multi-page post, undated, and not its landing page. The
+notes were already in the feed the same way. See `not-built-yet.md`.
