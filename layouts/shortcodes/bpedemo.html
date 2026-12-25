@@ -1,0 +1,55 @@
+{{/* ============================================================
+     The byte-pair encoding demo: one fixed sentence, trained one
+     merge at a time as the reader presses "Next merge".
+
+     Write this in a post:   {{< bpedemo >}}
+
+     The sentence is fixed on purpose: readers can't edit it. To
+     use a different one, change $text below. static/js/bpe-demo.js
+     reads it from data-text and works out the merges itself, so
+     nothing else needs changing.
+
+     Its script is loaded by baseof.html, only on pages that use
+     this shortcode.
+
+     It borrows the tokeniser's inner classes (tok-outhead, tok-out,
+     tok, tok-c0 ...) for the same look, and its own styles are the
+     BPE DEMO block in assets/css/main.css.
+
+     Don't give the figure itself the class `tok-figure`. The
+     tokeniser's script, gpt2-bpe.js, treats every .tok-figure on
+     the page as a tokeniser box. It would pick this one up, find
+     no merge list on it, and stop working on the page.
+     ============================================================ */}}
+
+{{ $text := "I don't like tokenisation, I don't like tokens, and I don't like tokenisers." }}
+
+<figure class="bpe-demo" data-text="{{ $text }}">
+  {{/* Which merge just happened, and the token count. Filled in
+       by the script. aria-live means a screen reader announces
+       each merge as the button is pressed. */}}
+  <div class="tok-outhead">
+    <span class="bpe-step" aria-live="polite"></span>
+    <span class="tok-count"></span>
+  </div>
+
+  {{/* Before the script runs this shows the sentence unsplit,
+       which is also what a reader with JavaScript off sees. */}}
+  <div class="tok-out"><span class="tok">{{ $text }}</span></div>
+
+  {{/* Disabled until the script is ready, so they can never
+       look live while they do nothing. */}}
+  <div class="bpe-controls">
+    <button type="button" class="bpe-back" disabled>Back</button>
+    <button type="button" class="bpe-next" disabled>Next merge</button>
+    <button type="button" class="bpe-reset" disabled>Start over</button>
+    <span class="bpe-note"></span>
+  </div>
+
+  <div class="tok-outhead">
+    <span>Merges learnt, in order</span>
+    <span class="bpe-vocab"></span>
+  </div>
+  <ol class="bpe-list"></ol>
+  <p class="bpe-empty">None yet.</p>
+</figure>

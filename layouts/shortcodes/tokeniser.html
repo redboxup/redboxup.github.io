@@ -5,9 +5,9 @@
      Or with your own default text: {{< tokeniser "some text" >}}
 
      The heavy part — static/js/gpt2-bpe.js and the 456 KB merge
-     list — is requested here rather than in baseof.html, so a
-     page without this shortcode never downloads either of them.
-     Both are fetched once even if the figure appears twice.
+     list — is loaded by baseof.html only on pages that use this
+     shortcode, so a page without it never downloads either of
+     them. Both are fetched once even if the figure appears twice.
      ============================================================ */}}
 
 {{ $default := .Get 0 | default "Tokenisation is annoying, but a strawberry has 3 r's." }}
@@ -39,8 +39,3 @@
        is also what a reader with JavaScript off sees. */}}
   <div class="tok-out"><span class="tok">{{ $default }}</span></div>
 </figure>
-
-{{ if not (.Page.Scratch.Get "tokeniser-loaded") }}
-  {{ .Page.Scratch.Set "tokeniser-loaded" true }}
-  <script src="{{ "/js/gpt2-bpe.js" | relURL }}" defer></script>
-{{ end }}

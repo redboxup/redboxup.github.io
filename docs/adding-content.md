@@ -346,9 +346,15 @@ colours each token. Used in the tokenisation post. To put one in a page:
 ```
 
 Nothing else is needed — no front matter flag, and no `math: true` equivalent.
-The shortcode pulls in `/js/gpt2-bpe.js` itself, and only on pages that use it,
-the same way MathJax loads only where there is maths. Two figures on one page
-share a single copy of the script and the data.
+`layouts/baseof.html` loads `/js/gpt2-bpe.js` only on pages that use the
+shortcode, the same way MathJax loads only where there is maths. Two figures on
+one page share a single copy of the script and the data.
+
+If you add another figure that needs a script, load it the same way: an
+`{{ if .HasShortcode "name" }}` line in `baseof.html`, not a `<script>` inside
+the shortcode. A shortcode can't safely remember whether an earlier copy of it
+already added the script: `hugo server` keeps that memory across rebuilds, so
+after a template edit the script silently disappears from the page.
 
 **The 456 KB file in `static/data/` is deliberate.** `gpt2-merges.txt` is
 GPT-2's list of 50,000 learnt merge rules. It cannot be computed or shrunk —
@@ -363,6 +369,31 @@ a tokeniser that is subtly wrong looks completely fine.
 To change the figure's appearance, see the `TOKENISER FIGURE` block at the
 bottom of `assets/css/main.css`. The five token colours are tints matched to
 one lightness; if you add a sixth, match its lightness too.
+
+## The BPE demo
+
+A box that trains byte-pair encoding on one fixed sentence, one merge per press
+of "Next merge", with the list of merges learnt growing underneath. Used in the
+tokenisation post, just before the tokeniser figure. To put one in a page:
+
+```markdown
+{{< bpedemo >}}
+```
+
+The sentence is fixed on purpose: readers can't type into it. To change it,
+edit `$text` at the top of `layouts/shortcodes/bpedemo.html`. The script,
+`static/js/bpe-demo.js`, works out the merges from whatever sentence is there,
+so nothing else needs updating. Pick a sentence with repeated words, or there
+is little to merge: training stops as soon as no pair appears twice.
+
+It shares the tokeniser's panel, font and colours. Its own styles (the
+buttons, the underline on the newest merge, the list) are the `BPE DEMO` block
+right after `TOKENISER FIGURE` in `assets/css/main.css`.
+
+**Don't add the class `tok-figure` to the demo's box.** The tokeniser's script
+treats every `.tok-figure` on the page as a tokeniser box. With the demo
+included, it looks for a merge list the demo doesn't have and stops, which
+leaves the GPT-2 box on the same page locked and blank.
 
 ## The BPE experiment figures
 
@@ -391,8 +422,8 @@ change a figure there, not here:
 - `static/js/bpe-figs.js`, `static/js/bpe-explore.js`: hover, and the explorers
 - `static/data/bpe/`: the explorers' data
 
-Like the tokeniser, the shortcode pulls in the stylesheet and both scripts
-itself, once per page, and only on pages that use a figure.
+Like the tokeniser, `baseof.html` loads the stylesheet and both scripts once
+per page, and only on pages that use a figure.
 
 **The styles are in their own file, not in `main.css`.** That is an exception
 to the one-stylesheet rule, for two reasons. The file is generated and is

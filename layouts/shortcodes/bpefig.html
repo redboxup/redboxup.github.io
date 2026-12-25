@@ -16,21 +16,13 @@
          static/js/bpe-explore.js       the explorers (IDs ending X/Y)
          static/data/bpe/               the explorers' data
 
-     Like the tokeniser, the stylesheet and scripts are requested
-     here rather than in baseof.html, so a page without a figure
-     never downloads them, and a page with many loads them once.
+     Like the tokeniser, the stylesheet and scripts are loaded by
+     baseof.html only on pages that use this shortcode, so a page
+     without a figure never downloads them, and a page with many
+     loads them once.
      ============================================================ */}}
 
 {{ $id := .Get 0 }}
-
-{{ if not (.Page.Scratch.Get "bpefig-loaded") }}
-  {{ .Page.Scratch.Set "bpefig-loaded" true }}
-  {{ with resources.Get "css/bpe-figs.css" | fingerprint }}
-    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" />
-  {{ end }}
-  <script src="{{ "/js/bpe-figs.js" | relURL }}" defer></script>
-  <script src="{{ "/js/bpe-explore.js" | relURL }}" defer></script>
-{{ end }}
 
 {{/* A wrong ID stops the build with a message, rather than
      leaving a silent gap in the post. */}}

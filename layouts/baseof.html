@@ -35,6 +35,33 @@
       </script>
       <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     {{ end }}
+
+    {{/* The interactive figures' files, ONLY on pages that use them: the
+         same idea as MathJax above. .HasShortcode asks Hugo whether this
+         page's markdown contains {{< tokeniser >}} and so on, and each file
+         is listed once however many times the figure appears.
+
+         These used to be added from inside each shortcode, which kept an
+         "already added" note on the page so the second figure wouldn't add
+         them again. `hugo server` kept that note when a template changed,
+         so after editing any shortcode every one of these vanished from the
+         page until the server was restarted. Asking here needs no note.
+
+         `defer` means each script runs once the whole page has loaded, so
+         the figures further down already exist when it looks for them. */}}
+    {{ if .HasShortcode "tokeniser" }}
+      <script src="{{ "/js/gpt2-bpe.js" | relURL }}" defer></script>
+    {{ end }}
+    {{ if .HasShortcode "bpedemo" }}
+      <script src="{{ "/js/bpe-demo.js" | relURL }}" defer></script>
+    {{ end }}
+    {{ if .HasShortcode "bpefig" }}
+      {{ with resources.Get "css/bpe-figs.css" | fingerprint }}
+        <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" />
+      {{ end }}
+      <script src="{{ "/js/bpe-figs.js" | relURL }}" defer></script>
+      <script src="{{ "/js/bpe-explore.js" | relURL }}" defer></script>
+    {{ end }}
   </head>
 
   <body>

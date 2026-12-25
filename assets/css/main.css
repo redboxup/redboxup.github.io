@@ -569,8 +569,11 @@ th {
 
    #f2efe7 is L* 94.5, which leaves 7.5 L* between the panel and the
    token tints below (L* 87). Deepen it much further and the tints
-   stop separating from their own background. */
-.tok-figure {
+   stop separating from their own background.
+
+   The BPE demo uses the same panel, so it is named here too. */
+.tok-figure,
+.bpe-demo {
   margin: 2rem 0;
   padding: 1rem 1.1rem 0.9rem;
   background: #f2efe7;
@@ -650,3 +653,140 @@ th {
 .tok-c2 { background: #d6dccc; } /* sage   */
 .tok-c3 { background: #e8d7cd; } /* clay   */
 .tok-c4 { background: #d8dadf; } /* indigo */
+
+/* ============================================================
+   BPE DEMO
+
+   The step-through byte-pair encoding box in the tokenisation
+   post, from the `bpedemo` shortcode, drawn by
+   static/js/bpe-demo.js. It shares the tokeniser's panel (see
+   .tok-figure above) and uses its inner classes, so the font and
+   five token colours are shared too. Only what the tokeniser
+   doesn't have is here: the buttons, the mark on the newest
+   merge, and the list of merges learnt.
+
+   The figure is .bpe-demo and must NOT also be .tok-figure: the
+   tokeniser's script treats every .tok-figure as its own box,
+   and breaks on one that isn't.
+
+   Every rule starts with .bpe-demo so that it beats `.page p`
+   and the browser's own list and button styles, as in the
+   algorithm box below.
+   ============================================================ */
+
+/* There is no text box above the header, so it needs no gap. */
+.bpe-demo > .tok-outhead:first-child {
+  margin-top: 0;
+}
+
+/* Keep "57 tokens" on one line when the merge beside it is long. */
+.bpe-demo .tok-count {
+  white-space: nowrap;
+}
+
+/* Token names written small, in the header and the list. True
+   paper on the panel, like the tokeniser's input box. `pre` stops
+   a token that is just a space from collapsing to nothing. */
+.bpe-demo code {
+  font-size: 0.85em;
+  background: var(--paper);
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+  white-space: pre;
+}
+
+/* The tokens the last merge made: an accent line under each. A
+   box-shadow rather than a border, so the token doesn't grow and
+   push the rest of the line along. */
+.bpe-demo .bpe-new {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Back, Next merge, Start over, and the "Done" note after them.
+   flex-wrap lets the note drop below the buttons on a phone. */
+.bpe-demo .bpe-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.bpe-demo button {
+  font: 400 0.9rem/1 var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0 0.85rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+.bpe-demo button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.bpe-demo button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bpe-demo button:disabled {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Next merge is the button you press most, so it is the one
+   filled with the accent. Once it is disabled at the end, it goes
+   quiet like the others. */
+.bpe-demo .bpe-next:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+/* Taller buttons on a touchscreen, where a finger is less exact
+   than a mouse. */
+@media (pointer: coarse) {
+  .bpe-demo button {
+    min-height: 2.75rem;
+  }
+}
+
+.bpe-demo .bpe-note {
+  margin-left: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The merges learnt so far, in as many columns as fit. `auto-fill`
+   with a minimum width is what makes it three columns on a laptop
+   and one on a phone, with no media query. */
+.bpe-demo .bpe-list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.15rem 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.bpe-demo .bpe-n {
+  display: inline-block;
+  min-width: 1.4rem;
+  font-size: 0.8rem;
+}
+
+/* The newest merge in the list, marked like its tokens above. */
+.bpe-demo .bpe-latest {
+  color: var(--accent);
+}
+.bpe-demo .bpe-latest code {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.bpe-demo .bpe-empty {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
