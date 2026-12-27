@@ -1017,14 +1017,17 @@ th {
 }
 
 /* The always-visible line: the question on the left, a chevron on
-   the right that turns to point up when the box is open. */
+   the right that turns to point up when the box is open.
+   The summary is plain flowing text, not a flex row: in a flex row
+   every run of text and every $maths$ in the question becomes its
+   own item, and they get spread out with gaps between them. The
+   chevron is pinned to the right instead, and padding-right keeps
+   the text from running under it. */
 .page details:not([class]) > summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
+  display: block;
+  position: relative;
   margin: 0 -1.1rem;
-  padding: 0.7rem 1.1rem;
+  padding: 0.7rem 2.75rem 0.7rem 1.1rem;
   font-size: 1.0625rem;
   font-weight: 600;
   cursor: pointer;
@@ -1040,13 +1043,17 @@ th {
 
 /* The chevron: a small square with two of its borders drawn,
    turned 45° so the corner points down. Open, it turns to point up.
-   translateY nudges it to sit visually centred on the line. */
+   translateY nudges it to sit visually centred on the line.
+   top: 50% plus a negative margin of half its height centres it
+   vertically in the summary, however many lines the question takes. */
 .page details:not([class]) > summary::after {
   content: "";
-  flex: none;
+  position: absolute;
+  top: 50%;
+  right: 1.25rem;
+  margin-top: -0.225rem;
   width: 0.45rem;
   height: 0.45rem;
-  margin-right: 0.15rem;
   border-right: 1.6px solid var(--accent);
   border-bottom: 1.6px solid var(--accent);
   transform: translateY(-25%) rotate(45deg);
