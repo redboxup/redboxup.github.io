@@ -334,6 +334,13 @@ Two conventions worth keeping, both of which exist to make revision fast:
   </details>
   ```
 
+  Every plain `<details>` is drawn as a shaded card, slightly narrower than
+  the text, by the `DROPDOWNS` block in `assets/css/main.css`. There is
+  nothing to add for it. A `<details>` with a `class` is left out on purpose,
+  since those have looks of their own (the post's `analysis` dropdowns, the
+  figure tables), so don't give one a class unless you want it drawn
+  differently.
+
 - **End with "Questions I should be able to answer."** Three to five
   questions, each with its answer in a `<details>`. This is the highest-value
   part of a note for revision and costs nothing to write.

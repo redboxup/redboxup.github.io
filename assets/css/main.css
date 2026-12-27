@@ -973,6 +973,119 @@ th {
 }
 
 /* ============================================================
+   DROPDOWNS
+
+   Every plain <details> in a page's text: the collapsible
+   derivations and the "Questions I should be able to answer" in
+   the notes. Drawn as a card of --panel with a hairline border, a
+   little narrower than the text around it, so an open one reads as
+   a box dropped into the page. Picked on 2026-12-27 from five
+   rendered variants (it was variant 3).
+
+   `:not([class])` is what limits this to the plain ones. Every
+   <details> with a class already has its own look and is left
+   alone: the analysis dropdowns below, the BPE figures' data
+   tables, and the notes' contents list.
+
+   The markdown inside sits directly in <details>, with no wrapper,
+   so the side padding goes on <details> itself and the summary
+   stretches back across it with a negative margin. That is what
+   lets the rule under an open summary run edge to edge.
+   ============================================================ */
+.page details:not([class]) {
+  margin: 1.5rem 1rem 1.75rem;
+  padding: 0 1.1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 1rem; /* a step smaller than the page; the maths follows */
+}
+.page details:not([class])[open] {
+  padding-bottom: 0.3rem;
+}
+
+/* A run of dropdowns, like the questions at the end of a note, sits
+   close together as a list. Two rules, because the gap between two
+   boxes is the larger of their two margins: the first is "a dropdown
+   with another right after it", the second "a dropdown right after
+   another". */
+.page details:not([class]):has(+ details:not([class])) {
+  margin-bottom: 0.6rem;
+}
+.page details:not([class]) + details:not([class]) {
+  margin-top: 0.6rem;
+}
+
+/* The always-visible line: the question on the left, a chevron on
+   the right that turns to point up when the box is open. */
+.page details:not([class]) > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 -1.1rem;
+  padding: 0.7rem 1.1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none; /* hide the browser's own triangle... */
+}
+.page details:not([class]) > summary::-webkit-details-marker {
+  display: none; /* ...including Safari's, which ignores list-style */
+}
+.page details:not([class])[open] > summary {
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The chevron: a small square with two of its borders drawn,
+   turned 45° so the corner points down. Open, it turns to point up.
+   translateY nudges it to sit visually centred on the line. */
+.page details:not([class]) > summary::after {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.15rem;
+  border-right: 1.6px solid var(--accent);
+  border-bottom: 1.6px solid var(--accent);
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform 0.15s;
+}
+.page details:not([class])[open] > summary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+.page details:not([class]) > summary:focus-visible {
+  outline: 2px solid var(--accent); /* shows when reached by keyboard */
+  outline-offset: -2px;
+  border-radius: 5px;
+}
+
+/* Paragraphs a little closer together than in the page: the box is
+   one aside, not a section. */
+.page details:not([class]) p {
+  margin: 0 0 0.9rem;
+}
+
+/* Phones: the box uses the full width, as there is none to spare. */
+@media (max-width: 36rem) {
+  .page details:not([class]) {
+    margin-inline: 0;
+    padding-inline: 0.85rem;
+  }
+  .page details:not([class]) > summary {
+    margin-inline: -0.85rem;
+    padding-inline: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page details:not([class]) > summary::after {
+    transition: none;
+  }
+}
+
+/* ============================================================
    ANALYSIS DROPDOWN
 
    The "Time and memory" panel after each version of the BPE
