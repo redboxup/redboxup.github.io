@@ -1,6 +1,6 @@
 ---
 title: "Reinforcement Learning"
-blurb: "MDPs, value functions, policy gradients, and the algorithms built on them."
+blurb: "To explore or to exploit. That is the question."
 weight: 25
 order:
   - group: Basics
@@ -16,4 +16,8 @@ order:
       - cispo
 ---
 
-The reading order goes here once there are notes to put in order.
+Notes to understand reinforcement learning as used in frontier models.
+
+What started with preference modelling through Reinforcement Learning from Human Feedback has rapidly evolved into a much broader field, with reinforcement learning increasingly used to shape, refine, and improve specific model capabilities.
+
+The focus of these notes is to mathematically understand the ideas behind the most influential algorithms, deriving their objectives, understanding their optimisation procedures, and exploring what makes them work.
