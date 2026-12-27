@@ -393,6 +393,29 @@ grep -nE '^[-+*][[:space:]]' content/notes/ml/svm.md
 Prose bullets will show up too — you're looking for lines that are obviously
 part of an equation.
 
+### Numbered equations
+
+A plain `$$…$$` block is never numbered. To number one, write it as LaTeX's
+`equation` environment, still inside the `$$`:
+
+```
+$$
+\begin{equation}
+\nabla_\theta J(\theta) = \mathbb{E}_\tau[\dots]
+\label{eq:pg}
+\end{equation}
+$$
+```
+
+and refer to it in the text with `$\eqref{eq:pg}$`, which prints a clickable
+"(1)". This is LaTeX's rule, set by `tags: "ams"` in `layouts/baseof.html`.
+
+- Numbers count from (1) on each page, in the order the equations appear. A
+  `\label` only works on its own page.
+- `align` numbers every line. Put `\notag` on a line to skip it, or use
+  `align*` to number none.
+- `\tag{A}` on any equation, numbered or not, prints "(A)" instead.
+
 ## The tokeniser figure
 
 A box the reader can type into, which splits the text the way GPT-2 does and

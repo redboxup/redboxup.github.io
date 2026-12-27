@@ -28,10 +28,13 @@
       <link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}" />
     {{ end }}
 
-    {{/* MathJax loads ONLY on pages with `math: true` in their front matter. */}}
+    {{/* MathJax loads ONLY on pages with `math: true` in their front matter.
+         `tags: "ams"` numbers equations the way LaTeX does: only those
+         written as \begin{equation} or \begin{align}, never a bare $$...$$.
+         Numbers count from (1) on each page. See docs/adding-content.md. */}}
     {{ if .Params.math }}
       <script>
-        window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+        window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], tags: "ams" } };
       </script>
       <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     {{ end }}
