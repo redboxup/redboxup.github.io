@@ -1,15 +1,15 @@
 ---
-title: "Text representation for LLMs"
+title: "From Text to Tokens"
 ---
 ## How to represent text on computers?
 Before we get into tokenisation, let's take a small step back and understand how text is represented inside a computer.
 
 At the end of the day, computers work with 0s & 1s.
 
-Unless you're a mad Russian scientist from the Cold War era reading this on an analogu computer, with your sine and cosine signals, or some punk in the 22nd century reading this on a quantum computer with your qubits, when I say computers, I'm referring to plebeians like myself who are still stuck with digital computers and binary digits.
+Unless you're a mad Russian scientist from the Cold War era reading this on an analog computer, with your sine and cosine signals, or some punk in the 22nd century reading this on a quantum computer with your qubits, when I say computers, I'm referring to plebeians like myself who are still stuck with digital computers and binary digits.
 
-Computers dont inherently understand letters, words, sentences, or even the difference between English and Japanese. 
-All they understand is sequences of bits (0s and 1s).
+Computers don't inherently understand letters, words, sentences, or even the difference between English and Japanese. 
+All they understand is sequences of bits.
 So, if we want a computer to work with natural language, we first need a way to represent text using numbers.
 
 One straightforward approach would be to assign every character a unique numerical identifier and represent a piece of text as a sequence of these identifiers.

@@ -7,29 +7,6 @@ However, training a tokenizer on internet-scale data introduces a different set 
 As the corpus grows, efficiently counting and merging frequent token pairs becomes a computational and memory-intensive task.
 
 
-## BPE implementation
-
-[No need to give example walkthrough, a high level description with maybe a citation to someoone who can explain it better.]
-
-This is the algorithm for byte-pair encoding
-<div class="algo">
-  <p class="algo-title"><span><b>Algorithm 1</b> $\operatorname{TrainBPE}(T, V, S, R)$</span></p>
-  <p class="algo-io"><b>Input:</b> a text corpus $T$, a vocabulary size $V$, special tokens $S$, a pretokenisation regex $R$<br>
-  <b>Output:</b> a vocabulary $\mathcal{V}$ and an ordered list of merges $M$</p>
-  <ol>
-    <li><span>$\mathcal{V} \leftarrow \{\, i \mapsto \text{byte } i : 0 \le i \le 255 \,\}$</span><span class="why">the 256 single bytes</span></li>
-    <li><span>add each token in $S$ to $\mathcal{V}$, at the last ids</span><span class="why">never merged</span></li>
-    <li><span>$M \leftarrow [\,]$</span></li>
-    <li><span>$D \leftarrow \operatorname{Pretokenise}(T, S, R)$</span><span class="why">words, with weights</span></li>
-    <li><span>$C \leftarrow \operatorname{CountPairs}(D)$</span><span class="why">pair statistics</span></li>
-    <li><span><b>for</b> $k = 0, \dots, V - 257 - |S|$ <b>do</b></span></li>
-    <li class="in"><span>$(a, b) \leftarrow \operatorname{MaxPair}(C)$</span><span class="why">the most frequent pair</span></li>
-    <li class="in"><span>$\mathcal{V}[256 + k] \leftarrow ab$</span><span class="why">$ab$: the two joined</span></li>
-    <li class="in"><span>append $(a, b)$ to $M$</span></li>
-    <li class="in"><span>$D, C \leftarrow \operatorname{Merge}(D, C, (a, b))$</span><span class="why">$a, b$ becomes $ab$</span></li>
-    <li><span><b>return</b> $\mathcal{V}, M$</span></li>
-  </ol>
-</div>
 
 ## Minimal BPE implementation
 Lets start with training bare minimum bpe algorithm that can work on a simple text sequence.

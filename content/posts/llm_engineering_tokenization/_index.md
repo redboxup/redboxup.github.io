@@ -1,7 +1,7 @@
 ---
 title: "LLM101: Tokenisation"
 date: 2026-12-25
-blurb: "One tokenisation to rule them all"
+blurb: "One token to rule them all"
 draft: false
 # The pages of this post, in reading order, as they appear in the
 # sidebar. Each name is a file in this folder without the .md.
@@ -9,6 +9,7 @@ draft: false
 order:
   - group: Background
     notes:
+      - introduction
       - text-representation
       - byte-pair-encoding
   - group: Scaling BPE
@@ -22,21 +23,9 @@ order:
     notes:
       - experiment-figures
 ---
-## Introduction
-
-I am not going to lie, guys, I don't like tokenisation.
-
-I've always been happy abstracting away the process of tokenisation, and to be very honest, this first topic might just be the make-or-break point for this entire series.
-If I can power through my lack of enthusiasm for this topic, there's a pretty good chance I'll see this project through to the very end.
-
-From my general lethargy towards tokenisation, you might think that I don't find the process itself particularly interesting (which you would be right to conclude).
-But don't mistake my lack of interest in understanding tokenisation, to imply that process itself is unimportant.
-
-On the contrary, tokenisation is a fundamental part of language modelling, and the way we approach it can have a significant impact on how well our models work.
-
-There has been quite a bit of research into alternative approaches that try to do away with tokenisation altogether. 
-But so far (unfortunately), tokenisation remains one of the most important steps in training language models and is still used by all frontier models.
-So, like it or not, we're stuck with it for the time being.
-
-Anway, enough talking about how much I dislike it.
-Let's first quickly talk about what tokenisation is and why we need to do it!!
+[this is draft will update a bit]
+Tokenisation is one of the fundamental building blocks of modern language models, yet the algorithms behind it are often treated as a black box.
+In this project, I take a closer look at Byte Pair Encoding (BPE), exploring both its underlying algorithm and the engineering challenges involved in scaling it to large text corpora. 
+I implement several variants of BPE training, starting with a straightforward baseline and progressively introducing optimisations such as incremental pair counting, heap-based data structures, and parallel preprocessing.
+Beyond implementing the algorithm, I investigate how these design choices affect training time, memory consumption, and overall scalability.
+The goal is not just to build a working tokeniser, but to understand what it takes to train one efficiently, from the underlying data structures to the systems-level optimisations that make large-scale tokenisation practical.
