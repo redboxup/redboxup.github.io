@@ -95,22 +95,181 @@ Now, let's get down to the brass tacks and discuss the actual algorithm in detai
 
 ## Pseudocode
 
-This is the algorithm for byte-pair encoding
+This is the algorithm for byte-pair encoding.
+
 <div class="algo">
-  <p class="algo-title"><span><b>Algorithm 1</b> $\operatorname{TrainBPE}(T, V, S, R)$</span></p>
-  <p class="algo-io"><b>Input:</b> a text corpus $T$, a vocabulary size $V$, special tokens $S$, a pretokenisation regex $R$<br>
+  <p class="algo-title"><span><b>Algorithm 1</b> $\operatorname{TrainBPE}(T, V, R)$</span></p>
+  <p class="algo-io"><b>Input:</b> a text corpus $T$, a vocabulary size $V$, a pretokenisation regex $R$<br>
   <b>Output:</b> a vocabulary $\mathcal{V}$ and an ordered list of merges $M$</p>
   <ol>
-    <li><span>$\mathcal{V} \leftarrow \{\, i \mapsto \text{byte } i : 0 \le i \le 255 \,\}$</span><span class="why">the 256 single bytes</span></li>
-    <li><span>add each token in $S$ to $\mathcal{V}$, at the last ids</span><span class="why">never merged</span></li>
+    <li><span>$\mathcal{V} \leftarrow \{\, i \mapsto \text{byte}(i) : 0 \le i \lt 256 \,\}$</span><span class="why">initialise vocabulary</span></li>
     <li><span>$M \leftarrow [\,]$</span></li>
-    <li><span>$D \leftarrow \operatorname{Pretokenise}(T, S, R)$</span><span class="why">words, with weights</span></li>
-    <li><span>$C \leftarrow \operatorname{CountPairs}(D)$</span><span class="why">pair statistics</span></li>
-    <li><span><b>for</b> $k = 0, \dots, V - 257 - |S|$ <b>do</b></span></li>
-    <li class="in"><span>$(a, b) \leftarrow \operatorname{MaxPair}(C)$</span><span class="why">the most frequent pair</span></li>
-    <li class="in"><span>$\mathcal{V}[256 + k] \leftarrow ab$</span><span class="why">$ab$: the two joined</span></li>
+    <li><span>$D \leftarrow \operatorname{Pretokenise}(T, R)$</span></li>
+    <li><span><b>for</b> $k = 0, \dots, V - 256$ <b>do</b></span></li>
+    <li class="in"><span>$C \leftarrow \operatorname{CountPairs}(D)$</span></li>
+    <li class="in"><span>$(a, b) \leftarrow \operatorname{MaxPair}(C)$</span></li>
+    <li class="in"><span>$D \leftarrow \operatorname{Merge}(D, (a, b))$</span></li>
+    <li class="in"><span>$\mathcal{V}[256 + k] \leftarrow ab$</span><span class="why">mint new token for $ab$</span></li>
     <li class="in"><span>append $(a, b)$ to $M$</span></li>
-    <li class="in"><span>$D, C \leftarrow \operatorname{Merge}(D, C, (a, b))$</span><span class="why">$a, b$ becomes $ab$</span></li>
     <li><span><b>return</b> $\mathcal{V}, M$</span></li>
   </ol>
 </div>
+
+Now, let us try to iron-out the details.
+At a high level, training a BPE tokeniser can be broken down into two phases.
+
+The first is pretokenisation, where we split the input corpus into smaller pieces called *pretokens* using a regular expression (_reg-ex_, for short).
+
+The second is training, where we repeatedly count adjacent token pairs, select the most frequent pair, and merge it to create a new token.
+
+Let's walk through these two phases in a little more detail.
+
+## Pretokenisation
+
+Before we can start counting adjacent pairs, we need to decide which parts of the text BPE is allowed to merge.
+
+This is where pretokenisation comes in.
+
+We use a regular expression to split the input text into smaller pieces called *pretokens*.
+These boundaries are important because BPE only considers adjacent pairs within the same pretoken.
+It never merges tokens across pretoken boundaries.
+
+For example, consider the sentence:
+
+```text
+we'll learn tokenisation!
+```
+
+A GPT-2-style pretokenisation regex might split this into:
+
+```text
+["we", "'ll", " learn", " tokenisation", "!"]
+```
+
+Notice that the contraction has been separated, whitespace is attached to the following word, and punctuation forms its own pretoken.
+
+Importantly, pretokenisation does not remove any information from the original text.
+It simply establishes boundaries that constrain which tokens can be merged during training.
+
+This has a couple of useful consequences.
+It reduces the number of possible pairs BPE needs to consider and prevents it from learning merges across certain linguistic and formatting boundaries.
+
+Once we've split the corpus into pretokens, we can move on to the actual training process.
+
+## Training
+
+This is where the interesting part begins.
+
+Given our collection of pretokens, we repeatedly perform three operations:
+
+1. Count all adjacent token pairs.
+2. Select the most frequently occurring pair.
+3. Merge all occurrences of the selected pair into a new token.
+
+We repeat these operations until we've reached our target vocabulary size.
+
+Let's look at each operation individually.
+
+**Counting Adjacent Pairs:** 
+We begin by going through every pretoken and counting how frequently each adjacent pair of tokens occurs.
+
+For example, suppose our corpus contains the following pretokens:
+
+```text
+["t", "h", "e"]
+["t", "h", "e"]
+["t", "h", "a", "t"]
+```
+
+We can enumerate all adjacent pairs and construct a frequency counter:
+
+```text
+("t", "h") : 3
+("h", "e") : 2
+("h", "a") : 1
+("a", "t") : 1
+```
+
+Notice that the pair `("t", "h")` occurs three times, while `("h", "e")` occurs twice.
+These frequencies tell us which pairs are most common throughout the corpus.
+
+**Selecting the Most Frequent Pair:**
+Now that we have our pair counter, selecting the next pair to merge is straightforward.
+We simply find the pair with the highest frequency.
+
+From our previous example, this would be:
+
+```text
+("t", "h") : 3  ← selected
+("h", "e") : 2
+("h", "a") : 1
+("a", "t") : 1
+```
+
+In other words, we select the pair `("t", "h")` because it occurs most frequently throughout the corpus.
+
+If multiple pairs share the same frequency, we need a deterministic tie-breaking rule to decide which one gets selected.
+
+With our pair selected, we're ready to perform the merge.
+
+**Merging the Selected Pair:**
+This is the final operation in each iteration.
+We go through every pretoken and replace all occurrences of the selected adjacent pair with a new token.
+In our example, we've selected `("t", "h")`. We therefore replace every occurrence of this pair with a new token `th`.
+
+Before merging:
+
+```text
+["t", "h", "e"]
+["t", "h", "e"]
+["t", "h", "a", "t"]
+```
+
+After merging:
+
+```text
+["th", "e"]
+["th", "e"]
+["th", "a", "t"]
+```
+
+We also add the newly created token to our vocabulary and append the corresponding pair to our ordered list of merges.
+
+And that's it! We've completed one iteration of BPE training.
+
+But why do we need to repeat the entire process?
+
+Remember that merging a pair changes the neighbouring tokens.
+In our example, merging `t` and `h` creates a new adjacent pair `("th", "e")`, which wasn't present before.
+
+Consequently, the frequencies of adjacent pairs change after every merge.
+We therefore need to recount them before selecting the next pair.
+
+We repeat this process until we've reached our desired vocabulary size.
+
+## From a Minimal Implementation to an Optimised One
+
+We've now broken down BPE training into a handful of relatively simple operations. 
+Pretokenise the corpus, count adjacent pairs, select the most frequent one, and merge it.
+
+Implementing these operations directly gives us a working BPE trainer.
+
+However, training on a small toy corpus is very different from training on millions or billions of bytes of text.
+
+Our straightforward implementation repeatedly traverses the corpus to count pairs, searches through the pair counter to find the most frequent one, and traverses the corpus again to perform each merge.
+
+As the corpus grows, these operations quickly become expensive.
+
+So, we'll approach the implementation progressively.
+We'll first build a minimal implementation that closely follows the pseudocode above.
+Then, we'll identify its computational bottlenecks and introduce optimisations to reduce both training time and memory consumption.
+
+If you're someone who enjoys grinding DSA problems, you'll probably find this entire process quite fun.
+
+And I hate you for it.
+
+It's not that I dislike DSA. I'm just not particularly good at it, and seeing people who are makes me painfully insecure.
+
+No offence!
+
+Anyway, let's get started!
