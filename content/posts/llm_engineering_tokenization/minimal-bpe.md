@@ -2,55 +2,103 @@
 title: "Minimal BPE"
 math: true
 ---
-The basic BPE algorithm is relatively straightforward when applied to a small text corpus.
-However, training a tokenizer on internet-scale data introduces a different set of challenges.
-As the corpus grows, efficiently counting and merging frequent token pairs becomes a computational and memory-intensive task.
+We've now understood the BPE training algorithm at a high level.
+But we haven't really discussed how expensive each of its operations is.
 
+That's because the actual time and memory requirements depend on how we choose to implement each phase.
 
+Let's start by building the simplest implementation that works. We'll worry about optimising encoding and decoding later.
+For now, our focus is entirely on training.
 
-## Minimal BPE implementation
-Lets start with training bare minimum bpe algorithm that can work on a simple text sequence.
-encode and decode will be optimised at the end.
-
-$D$ is a list of entries $D[d] = (w_d, n_d)$: a word $w_d$, written as a sequence of tokens, and its weight $n_d$. $C$ holds the pair counts $c$, where $c[x, y]$ is the total weight of places where token $x$ is directly followed by token $y$. This box is the same for all five versions. Only the four steps it calls change.
-
-<p class="algo-code">In the code: <code>run_train_bpe</code> in each of the five files.</p>
+## Pretokenisation
+We first split the corpus into individual documents using the `<|endoftext|>` token.
+We then apply the pretokenisation regex to each document to obtain a sequence of pretokens. 
+Finally, we convert each pretoken into its UTF-8 byte representation.
+The resulting dataset is a list of byte sequences, one for each pretoken, which will serve as the input to the BPE training algorithm.
 
 <div class="algo">
-  <p class="algo-title"><span><b>Algorithm 2</b> $\operatorname{Pretokenise}(T, S, R)$</span></p>
+  <p class="algo-title"><span><b>Algorithm 2</b> $\operatorname{Pretokenise}(T, R)$</span></p>
   <ol>
-    <li><span>$(T_1, \dots, T_m) \leftarrow \operatorname{Split}(T, S)$</span><span class="why">cut at every special token</span></li>
-    <li><span>$P \leftarrow [\, \operatorname{bytes}(w) : w \in \operatorname{FindAll}(R, T_j) \,]_{j=1}^{m}$</span><span class="why">every match</span></li>
-    <li><span>$D \leftarrow [\, (p, 1) : p \in P \,]$</span><span class="why">one entry per occurrence</span></li>
+    <li><span>$(T_1, \dots, T_m) \leftarrow \operatorname{Split}(T)$</span><span class="why">cut at each <code>&lt;|endoftext|&gt;</code></span></li>
+    <li><span>$P \leftarrow [\,]$</span></li>
+    <li><span><b>for</b> $j = 1, \dots, m$ <b>do</b></span></li>
+    <li class="in"><span>$P \leftarrow P + \operatorname{FindAll}(R, T_j)$</span><span class="why">add the pretokens of $T_j$</span></li>
+    <li><span>$D \leftarrow [\, \operatorname{Bytes}(p) : p \in P \,]$</span><span class="why">each pretoken as a byte sequence</span></li>
     <li><span><b>return</b> $D$</span></li>
   </ol>
 </div>
 
-$\operatorname{bytes}(w)$ is $w$ in UTF-8, one token per byte. Every weight is 1 for now. Weights start to matter in Algorithm 2b.
+<details class="analysis">
+<summary><span class="what">Time and memory</span><span class="res">$O(n)$ time · $O(n)$ memory</span></summary>
 
-<p class="algo-code">In the code: the pretokenisation lines of <code>run_train_bpe</code> in <code>minbpe.py</code>.</p>
+**Symbols.** $n$ is the corpus size in bytes, $m$ the number of documents, and $t$ the number of pretokens. Every pretoken holds at least one byte, so $t \le n$.
+
+| Line | Step | Time | Memory added |
+| --- | --- | --- | --- |
+| 1 | Split $T$ into documents | $O(n)$ | $O(n)$ |
+| 3–4 | FindAll on each document, collected into $P$ | $O(n)$ in total | $O(t)$ |
+| 5 | Bytes on each pretoken | $O(n)$ | $O(n)$ |
+
+</details>
+
+
+## Count Adjacent Pairs
+
+Once pretokenisation is complete, we have our dataset $D$, a list of byte sequences.
+Each sequence corresponds to a pretoken, or a word-like unit obtained by applying our regex to the text and encoding the result using UTF-8.
+
+We can now begin BPE training.
+Initially, each byte is treated as an individual token.
+Our goal is to iteratively find the most frequently occurring adjacent token pair and replace it with a newly created token representing their concatenation.
+As a result, tokens gradually grow from individual bytes into longer byte sequences.
+
+To find which pair to merge, we first need to count how frequently each adjacent token pair occurs across the dataset.
+We do this by creating a counter $C$ by iterating over every pretoken and counting its consecutive token pairs. 
+Importantly, we only count pairs within a pretoken, never across pretoken boundaries.
+
+The resulting counter $C$, stores the frequency of every adjacent token pair in the dataset, is returned by this algorithm.
+
+<!-- <p class="algo-code">In the code: the pretokenisation lines of <code>run_train_bpe</code> in <code>minbpe.py</code>.</p> -->
 
 <div class="algo">
   <p class="algo-title"><span><b>Algorithm 3</b> $\operatorname{CountPairs}(D)$</span></p>
   <ol>
-    <li><span>$c[x, y] \leftarrow 0$ for every pair $(x, y)$</span></li>
-    <li><span><b>for</b> $d = 1, \dots, |D|$ <b>do</b></span></li>
-    <li class="in"><span><b>for each</b> adjacent pair $(x, y)$ in $w_d$ <b>do</b></span><span class="why">a repeat counts again</span></li>
-    <li class="in2"><span>$c[x, y] \leftarrow c[x, y] + n_d$</span></li>
-    <li><span><b>return</b> $C = c$</span></li>
+    <li><span>$C \leftarrow$ an empty map from pairs to counts</span></li>
+    <li><span><b>for each</b> $w = (w_1, \dots, w_k)$ in $D$ <b>do</b></span><span class="why">iterate over each pretoken's byte sequence</span></li>
+    <li class="in"><span><b>for</b> $i = 1, \dots, k - 1$ <b>do</b></span></li>
+    <li class="in2"><span>$C[w_i, w_{i+1}] \leftarrow C[w_i, w_{i+1}] + 1$</span></li>
+    <li><span><b>return</b> $C$</span></li>
   </ol>
 </div>
 
-<p class="algo-code">In the code: <code>get_pair_counts</code>.</p>
+<details class="analysis">
+<summary><span class="what">Time and memory</span><span class="res">$O(n)$ time · $O(p)$ memory</span></summary>
+
+**Symbols.** $n$ is the corpus size in bytes, $t$ the number of pretokens, and $p$ the number of distinct pairs in $C$. A pretoken of $k$ entries has $k - 1$ pairs, so $D$ holds at most $n - t$ pairs and $p \le n - t$. Reading or updating one count in $C$ takes $O(1)$ on average.
+
+| Line | Step | Time | Memory added |
+| --- | --- | --- | --- |
+| 1 | Make an empty map | $O(1)$ | $O(1)$ |
+| 2–4 | Add 1 for each adjacent pair | $O(n)$ in total | $O(p)$ |
+
+</details>
+
+
+## Get Max Pair
+
+<!-- <p class="algo-code">In the code: <code>get_pair_counts</code>.</p> -->
 
 <div class="algo">
   <p class="algo-title"><span><b>Algorithm 4</b> $\operatorname{MaxPair}(C)$</span></p>
   <ol>
-    <li><span><b>return</b> $\arg\max_{(x, y)}\, c[x, y]$</span><span class="why">ties: the larger pair</span></li>
+    <li><span><b>return</b> $\arg\max_{(x, y)}\, C[x, y]$</span></li>
   </ol>
 </div>
 
-<p class="algo-code">In the code: the <code>max(…)</code> call in <code>run_train_bpe</code>.</p>
+
+## Merge
+
+<!-- <p class="algo-code">In the code: the <code>max(…)</code> call in <code>run_train_bpe</code>.</p> -->
 
 <div class="algo">
   <p class="algo-title"><span><b>Algorithm 5</b> $\operatorname{Merge}(D, C, (a, b))$</span></p>
@@ -82,8 +130,6 @@ $\operatorname{Replace}(w, a, b)$ scans $w$ left to right and replaces each non-
 
 **Memory: $O(n)$, with a large constant.** Every byte is its own entry in a Python list, which costs about 27 bytes of memory per byte of text (measured on a 5 MB TinyStories sample). In `minbpe.py`, `merge` builds the new lists while the old ones still exist, and the text stays loaded, so the peak is a little over twice that.
 
-**Measured.** Merge time grows in step with the corpus: 6.6 min for 2 MiB of OpenWebText, 26 min for 8 MiB. Peak memory is about 60 bytes per byte of text: 491 MiB for 8 MiB, 7.6 GiB for 128 MiB.
-
 </details>
 
 This simple algorithm was used to build minimum BPE (minBPE) by karpathy. 
@@ -95,17 +141,3 @@ Now lets set the following target for ourself
 
 lets incremementally keep optimising untill we hit goals.
 Lets first theoretically set down the asymptotic notation on memory and flops. 
-
-<!-- <figure class="algo-map">
-  <table>
-    <thead><tr><th>Version</th><th>Pretokenise</th><th>CountPairs</th><th>MaxPair</th><th>Merge</th></tr></thead>
-    <tbody>
-      <tr><td>minbpe</td><td><span class="chip">2</span></td><td><span class="chip">3</span></td><td><span class="chip">4</span></td><td><span class="chip">5</span></td></tr>
-      <tr><td>frequencybpe</td><td><span class="chip">2b</span></td><td><span class="same">—</span></td><td><span class="same">—</span></td><td><span class="same">—</span></td></tr>
-      <tr><td>parallelbpe</td><td><span class="chip">2c</span></td><td><span class="same">—</span></td><td><span class="same">—</span></td><td><span class="same">—</span></td></tr>
-      <tr><td>incrementalbpe</td><td><span class="same">—</span></td><td><span class="chip">3b</span></td><td><span class="same">—</span></td><td><span class="chip">5b</span></td></tr>
-      <tr><td>optimalbpe</td><td><span class="same">—</span></td><td><span class="chip">3c</span></td><td><span class="chip">4b</span></td><td><span class="chip">5c</span></td></tr>
-    </tbody>
-  </table>
-  <figcaption>A dash means the same box as the row above. Algorithm 1, the main loop, is the same in every row.</figcaption>
-</figure> -->
