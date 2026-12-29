@@ -480,7 +480,7 @@ $$
 $$
 
 The baseline is typically implemented using a value function that estimates the expected return from a state.
-We will explore this idea further when we get to actor-critic methods.
+This idea is further in actor-critic methods.
 
 The resulting algorithm is straightforward.
 We repeatedly sample trajectories using the current policy, compute the reward-to-go for each timestep, estimate the gradient, and update the policy parameters using gradient ascent:
