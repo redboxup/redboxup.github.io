@@ -105,12 +105,12 @@ This is the algorithm for byte-pair encoding.
     <li><span>$\mathcal{V} \leftarrow \{\, i \mapsto \text{byte}(i) : 0 \le i \lt 256 \,\}$</span><span class="why">initialise vocabulary</span></li>
     <li><span>$M \leftarrow [\,]$</span></li>
     <li><span>$D \leftarrow \operatorname{Pretokenise}(T, R)$</span></li>
-    <li><span><b>for</b> $k = 0, \dots, V - 256$ <b>do</b></span></li>
+    <li><span><b>for</b> $k = 0, \dots, V - 257$ <b>do</b></span></li>
     <li class="in"><span>$C \leftarrow \operatorname{CountPairs}(D)$</span></li>
-    <li class="in"><span>$(a, b) \leftarrow \operatorname{MaxPair}(C)$</span></li>
-    <li class="in"><span>$D \leftarrow \operatorname{Merge}(D, (a, b))$</span></li>
-    <li class="in"><span>$\mathcal{V}[256 + k] \leftarrow ab$</span><span class="why">mint new token for $ab$</span></li>
-    <li class="in"><span>append $(a, b)$ to $M$</span></li>
+    <li class="in"><span>$(x, y) \leftarrow \operatorname{MaxPair}(C)$</span></li>
+    <li class="in"><span>$D \leftarrow \operatorname{Merge}(D, (x, y))$</span></li>
+    <li class="in"><span>$\mathcal{V}[256 + k] \leftarrow xy$</span><span class="why">mint new token for $xy$</span></li>
+    <li class="in"><span>append $(x, y)$ to $M$</span></li>
     <li><span><b>return</b> $\mathcal{V}, M$</span></li>
   </ol>
 </div>

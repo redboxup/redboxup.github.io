@@ -64,7 +64,7 @@ The resulting counter $C$, stores the frequency of every adjacent token pair in 
   <p class="algo-title"><span><b>Algorithm 3</b> $\operatorname{CountPairs}(D)$</span></p>
   <ol>
     <li><span>$C \leftarrow$ an empty map from pairs to counts</span></li>
-    <li><span><b>for each</b> $w = (w_1, \dots, w_k)$ in $D$ <b>do</b></span><span class="why">iterate over each pretoken's byte sequence</span></li>
+    <li><span><b>for each</b> $w = (w_1, \dots, w_k)$ in $D$ <b>do</b></span><span class="why">iterate over each pretoken's tokens</span></li>
     <li class="in"><span><b>for</b> $i = 1, \dots, k - 1$ <b>do</b></span></li>
     <li class="in2"><span>$C[w_i, w_{i+1}] \leftarrow C[w_i, w_{i+1}] + 1$</span></li>
     <li><span><b>return</b> $C$</span></li>
@@ -86,58 +86,82 @@ The resulting counter $C$, stores the frequency of every adjacent token pair in 
 
 ## Get Max Pair
 
+Now that we have the frequency of every adjacent pair, we can find the most frequently occurring pair by iterating over the counter $C$ and returning the pair with the highest count.
+
+In case of a tie, we need a tie-breaking rule.
+We could choose any of the tied pairs, but to keep the implementation deterministic, I'll use lexicographic ordering and return the lexicographically greatest pair.
+
 <!-- <p class="algo-code">In the code: <code>get_pair_counts</code>.</p> -->
 
 <div class="algo">
   <p class="algo-title"><span><b>Algorithm 4</b> $\operatorname{MaxPair}(C)$</span></p>
   <ol>
-    <li><span><b>return</b> $\arg\max_{(x, y)}\, C[x, y]$</span></li>
+    <li><span>$c^\ast \leftarrow \max_{(x, y) \in C}\, C[x, y]$</span><span class="why">the highest count, a number</span></li>
+    <li><span>$\mathcal{T} \leftarrow \{\, (x, y) \in C : C[x, y] = c^\ast \,\}$</span><span class="why">every pair with that count</span></li>
+    <li><span><b>return</b> $\max_{\mathrm{lex}}\, \mathcal{T}$</span><span class="why">the lexicographically greatest pair</span></li>
   </ol>
 </div>
+
+<details class="analysis">
+<summary><span class="what">Time and memory</span><span class="res">$O(p)$ time · $O(p)$ memory</span></summary>
+
+**Symbols.** $p$ is the number of distinct pairs in $C$, and $\lvert\mathcal{T}\rvert$ the number of pairs tied for the highest count, so $\lvert\mathcal{T}\rvert \le p$. Comparing two counts or two pairs takes $O(1)$ time, since tokens are short.
+
+| Line | Step | Time | Memory added |
+| --- | --- | --- | --- |
+| 1 | Find the highest count | $O(p)$ | $O(1)$ |
+| 2 | Collect the pairs with that count | $O(p)$ | $O(\lvert\mathcal{T}\rvert)$ |
+| 3 | Pick the greatest of them | $O(\lvert\mathcal{T}\rvert)$ | $O(1)$ |
+
+</details>
 
 
 ## Merge
 
+Now that we have the most frequent adjacent pair $(x,y)$, we can apply the merge across the entire dataset.
+We iterate over every pretoken and replace each occurrence of the consecutive pair $(x,y)$ with a newly created token representing their concatenation.
+
+For now, we construct a new dataset $D$ rather than modifying the existing one in-place.
+This keeps the implementation simple, since merging changes the length of each pretoken's sequence while we are traversing it.
+
 <!-- <p class="algo-code">In the code: the <code>max(…)</code> call in <code>run_train_bpe</code>.</p> -->
 
 <div class="algo">
-  <p class="algo-title"><span><b>Algorithm 5</b> $\operatorname{Merge}(D, C, (a, b))$</span></p>
+  <p class="algo-title"><span><b>Algorithm 5</b> $\operatorname{Merge}(D, (x, y))$</span></p>
   <ol>
-    <li><span><b>for</b> $d = 1, \dots, |D|$ <b>do</b></span><span class="why">every entry</span></li>
-    <li class="in"><span>$w_d \leftarrow \operatorname{Replace}(w_d, a, b)$</span></li>
-    <li><span>$C \leftarrow \operatorname{CountPairs}(D)$</span><span class="why">recount from scratch</span></li>
-    <li><span><b>return</b> $D, C$</span></li>
+    <li><span>$D' \leftarrow [\,]$</span><span class="why">the new dataset</span></li>
+    <li><span><b>for each</b> $w$ in $D$ <b>do</b></span></li>
+    <li class="in"><span>append $\operatorname{Replace}(w, x, y)$ to $D'$</span></li>
+    <li><span><b>return</b> $D'$</span></li>
   </ol>
 </div>
 
-$\operatorname{Replace}(w, a, b)$ scans $w$ left to right and replaces each non-overlapping $a, b$ with $ab$. So with $a = b = x$, the word $(x, x, x)$ becomes $(xx, x)$.
-
-<p class="algo-code">In the code: <code>merge</code>, then <code>get_pair_counts</code> at the top of the next pass.</p>
-
 <details class="analysis">
-<summary><span class="what">Time and memory</span><span class="res">$O(Kn)$ time · $O(n)$ memory</span></summary>
+<summary><span class="what">Time and memory</span><span class="res">$O(n)$ time · $O(n)$ memory</span></summary>
 
-**Symbols.** $n$ is the corpus size in bytes, $K$ the number of merges, and $p$ the number of distinct pairs, at most $n$.
+**Symbols.** $n$ is the corpus size in bytes. $D$ holds at most $n$ tokens in total, since every merge only makes it shorter. Replace reads each token of $w$ once, and comparing two tokens takes $O(1)$ time, since tokens are short.
 
-| Step | Runs | Time per run | Memory |
+| Line | Step | Time | Memory added |
 | --- | --- | --- | --- |
-| Pretokenise | once | $O(n)$ | $O(n)$ |
-| CountPairs | $K + 1$ times | $O(n)$ | $O(p)$ |
-| MaxPair | $K$ times | $O(p)$ | none |
-| Merge, apart from its recount | $K$ times | $O(n)$ | $O(n)$ |
-
-**Time: $O(Kn)$.** The rows add up to $O(n + Kn + Kp)$, and $p \le n$. Every merge reads the whole corpus twice, once to replace and once to recount, and nothing carries over from one merge to the next.
-
-**Memory: $O(n)$, with a large constant.** Every byte is its own entry in a Python list, which costs about 27 bytes of memory per byte of text (measured on a 5 MB TinyStories sample). In `minbpe.py`, `merge` builds the new lists while the old ones still exist, and the text stays loaded, so the peak is a little over twice that.
+| 1 | Make an empty list | $O(1)$ | $O(1)$ |
+| 2–3 | Replace on each pretoken, collected into $D'$ | $O(n)$ in total | $O(n)$ |
 
 </details>
 
-This simple algorithm was used to build minimum BPE (minBPE) by karpathy. 
-This is perfectly fine algorithm to use if you plan to tokenize texts in the order of mega-bytes.
+$\operatorname{Replace}(w, x, y)$ scans $w$ left to right and replaces each non-overlapping $x, y$ with $xy$. So if $x$ and $y$ are the same token $a$, the word $(a, a, a)$ becomes $(aa, a)$.
 
-Now lets set the following target for ourself
-1) Train tiny stories text no gpu in less than 30 mins and less than 30 gb memory
-2) Train open webtext no gpu in less than 12 hours and less than 100 gb memory
+Merge doesn't touch $C$.
+The next pass of the training loop recounts the pairs from scratch with $\operatorname{CountPairs}(D)$, which gives the counts we use to pick the next pair.
 
-lets incremementally keep optimising untill we hit goals.
-Lets first theoretically set down the asymptotic notation on memory and flops. 
+
+## In Summary
+This simple algorithm was used to build minimal BPE ([minBPE](https://github.com/karpathy/minbpe)) by karpathy. 
+This is perfectly fine algorithm to use if you plan to tokenise texts in the order of mega-bytes.
+
+Because every merge reads the whole corpus again, so training takes time proportional to the corpus size times the number of merges.
+With a 10,000-token vocabulary, that's minutes for a megabyte of text, hours for a few megabytes, and weeks for the 2 GB TinyStories training set.
+These are rough figures, timed on a Mac with an Apple M4 chip and 16 GB of memory.
+
+The takeaway is that while this implementation is easy to understand, it does a lot of redundant work.
+
+In the following sections, we'll optimise the algorithm one component at a time, gradually eliminating these inefficiencies until we arrive at an implementation that can scale to much larger corpora.
