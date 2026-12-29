@@ -467,7 +467,7 @@ G_t = \sum_{t'=t}^{T-1}\gamma^{t'-t}r_{t'}.
 \end{equation}
 $$
 
-Using a state-dependent baseline $b(s_t)$, our gradient estimate becomes
+Using a baseline $b$, our gradient estimate becomes
 
 $$
 \begin{equation}
@@ -475,12 +475,9 @@ $$
 \frac{1}{N}\sum_{i=1}^{N}
 \sum_{t=0}^{T-1}
 \nabla_\theta \log \pi_\theta(a_t^{(i)}\mid s_t^{(i)})
-\left(G_t^{(i)}-b(s_t^{(i)})\right).
+\left(G_t^{(i)}-b\right).
 \end{equation}
 $$
-
-The baseline is typically implemented using a value function that estimates the expected return from a state.
-This idea is further in actor-critic methods.
 
 The resulting algorithm is straightforward.
 We repeatedly sample trajectories using the current policy, compute the reward-to-go for each timestep, estimate the gradient, and update the policy parameters using gradient ascent:
