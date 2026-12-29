@@ -9,7 +9,7 @@ order:
   - group: Policy gradient
     notes:
       - vanilla-policy-gradient
-      - reinforce
+      - baselines
       - ppo
       - grpo
       - gspo
