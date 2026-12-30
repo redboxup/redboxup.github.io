@@ -203,10 +203,12 @@ The gradient of a sum is the sum of the gradients, so we can take $\nabla_\theta
 
 $$
 \begin{equation}
-\nabla_\theta \log p_\theta(\tau) =
-\underbrace{\nabla_\theta \log d_0(s_0)}_{=\,0} +
-\sum_{t=0}^{T-1} \Big[ \nabla_\theta \log \pi_\theta(a_t \mid s_t) +
+\begin{split}
+\nabla_\theta \log p_\theta(\tau) ={}&
+\underbrace{\nabla_\theta \log d_0(s_0)}_{=\,0} \\
+&+ \sum_{t=0}^{T-1} \Big[ \nabla_\theta \log \pi_\theta(a_t \mid s_t) +
 \underbrace{\nabla_\theta \log p(s_{t+1} \mid s_t, a_t)}_{=\,0} \Big].
+\end{split}
 \label{eq:grad_log_traj_terms}
 \end{equation}
 $$
@@ -258,13 +260,14 @@ In practice, we estimate the policy gradient by averaging over $N$ sampled traje
 
 $$
 \begin{equation}
+\begin{gathered}
 \hat{g} = \frac{1}{N}\sum_{i=1}^{N}g(\tau_i),
 \qquad
+\tau_i \sim p_\theta, \\
 g(\tau) =
 \left(\sum_{t=0}^{T-1}
-\nabla_\theta \log \pi_\theta(a_t\mid s_t)\right)R(\tau),
-\qquad
-\tau_i \sim p_\theta.
+\nabla_\theta \log \pi_\theta(a_t\mid s_t)\right)R(\tau).
+\end{gathered}
 \label{eq:pg_estimator}
 \end{equation}
 $$
