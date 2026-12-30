@@ -518,7 +518,9 @@ So the $n$-step estimate adds up the surprises of the next $n$ steps and ignores
 
 ### Generalised Advantage Estimation
 
-Instead of choosing one $n$, GAE takes a weighted average of all of them, with a parameter $\lambda$ between 0 and 1:
+Instead of choosing one $n$, GAE averages all of them.
+This works better than any single $n$: estimates with different $n$ make different random errors that partly cancel, and one smooth parameter treats every step the same way, however long the episode.
+The average is weighted by a parameter $\lambda$ between 0 and 1:
 
 $$
 \begin{equation}
@@ -854,6 +856,9 @@ This is the per-token credit assignment the value model was meant to provide.
 It is only as good as the value model, though.
 Predicting how the reward model will score a response from its first few tokens is hard, and the value model is learning while the policy changes under it.
 With $\lambda \lt 1$, its errors also enter the advantages as bias.
+
+So GAE does less here than in the long tasks with rewards at every step that PPO was designed for.
+With $\lambda = 1$ it bootstraps nothing: apart from the KL penalty, it is the final reward minus a learned baseline, which is why GRPO can replace the value model with a group mean.
 
 ### One ratio per token
 
