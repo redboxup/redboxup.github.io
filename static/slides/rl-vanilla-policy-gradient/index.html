@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vanilla Policy Gradient · A. S. Anudeep</title>
+
+    <!-- ==========================================================
+         HOW THIS FILE WORKS
+
+         This one file IS the whole presentation. There is no build
+         step: no npm, no bundler, nothing to install. You open it in
+         a browser and it is a slide deck.
+
+         It has four parts, in order:
+           1. this head section, which loads reveal.js from a CDN
+           2. a <style> block: the look of the slides
+           3. a <textarea>: YOUR SLIDES, written as plain markdown
+           4. a <script> block at the bottom that starts reveal.js
+
+         To write slides you only ever touch part 3. Scroll down to
+         the line that says "YOUR SLIDES START HERE".
+         ========================================================== -->
+
+    <!-- The same font the rest of the site uses, so the deck matches. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- reveal.js itself, from a CDN. Two files: a reset and the core
+         stylesheet. The version is pinned (6.0.2) on purpose — an
+         unpinned library can change under you and break the deck. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reset.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reveal.css" />
+
+    <style>
+      /* ==========================================================
+         THE LOOK OF THE SLIDES
+
+         reveal.js ships ready-made themes (white, black, serif...)
+         and we deliberately don't use one. Two reasons: its themes
+         base64-embed their own fonts, so theme/white.css alone is
+         562 KB; and they wouldn't match this site. The ~70 lines
+         below do the whole job and are yours to change.
+
+         The dials are in :root, exactly like assets/css/main.css.
+         The values are copied from there, so the deck and the site
+         are the same colours. If you change them in main.css,
+         change them here too.
+         ========================================================== */
+
+      :root {
+        --paper: #f7f5f0; /* slide background: warm off-white */
+        --ink: #26262a; /* body text: near-black, not pure  */
+        --muted: #76767c; /* side notes, captions             */
+        --accent: #17616b; /* links, progress bar             */
+        --line: rgba(38, 38, 42, 0.14); /* hairline rules     */
+
+        /* reveal.js reads this one itself for link colours. */
+        --r-link-color: var(--accent);
+        --r-overlay-element-bg-color: 38, 38, 42;
+        --r-overlay-element-fg-color: 247, 245, 240;
+      }
+
+      /* The area around the slides, visible as a border when the
+         window is a different shape from the slide. */
+      .reveal-viewport {
+        background: var(--paper);
+      }
+
+      .reveal {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 36px; /* everything else scales from this */
+        font-weight: 400;
+        color: var(--ink);
+      }
+
+      /* Slides read left-aligned, like a page of the site, rather
+         than centred like a conference template. */
+      .reveal .slides section {
+        text-align: left;
+      }
+
+      /* --- headings ----------------------------------------- */
+      .reveal h1,
+      .reveal h2,
+      .reveal h3 {
+        font-family: "Newsreader", Georgia, serif;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        text-transform: none; /* reveal's own themes shout; we don't */
+        margin: 0 0 0.6em;
+      }
+      .reveal h1 {
+        font-size: 2.1em;
+      }
+      .reveal h2 {
+        font-size: 1.5em;
+      }
+      .reveal h3 {
+        font-size: 1.15em;
+      }
+
+      /* Maths in a title. KaTeX's boxes are a little taller than plain
+         text, so a title like "Factorising $p_\theta(\tau)$" used to sit
+         about 7px lower than the others. Shrinking the maths' box with
+         negative margins stops it pushing the line down; the formula
+         itself is still drawn at full size, it just takes up less room. */
+      .reveal h1 .katex,
+      .reveal h2 .katex,
+      .reveal h3 .katex {
+        display: inline-block;
+        margin: -0.5em 0;
+      }
+
+      /* --- body text ---------------------------------------- */
+      .reveal p {
+        line-height: 1.5;
+        margin: 0 0 0.8em;
+      }
+      .reveal ul,
+      .reveal ol {
+        display: block;
+        margin: 0 0 0.8em 1.2em;
+      }
+      .reveal li {
+        line-height: 1.5;
+        margin-bottom: 0.35em;
+      }
+      .reveal em {
+        font-style: italic;
+      }
+      .reveal strong {
+        font-weight: 600;
+      }
+      .reveal small {
+        font-size: 0.65em;
+        color: var(--muted);
+      }
+
+      /* --- links -------------------------------------------- */
+      .reveal a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+      }
+      .reveal a:hover {
+        text-decoration: none;
+      }
+
+      /* --- a quote ------------------------------------------ */
+      .reveal blockquote {
+        width: auto;
+        margin: 0 0 0.8em;
+        padding: 0 0 0 1em;
+        border-left: 2px solid var(--line);
+        background: none;
+        box-shadow: none;
+        font-style: italic;
+        color: var(--muted);
+      }
+
+      /* --- code --------------------------------------------- */
+      .reveal code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.9em;
+      }
+      .reveal pre {
+        width: 100%;
+        margin: 0 0 0.8em;
+        box-shadow: none;
+        font-size: 0.6em;
+      }
+      .reveal pre code {
+        /* `display: block` is essential. A <code> tag is inline by
+           default, and an inline element draws its background and
+           border around each LINE separately — which makes the block
+           look like a ragged staircase instead of one box. reveal's
+           own themes set this; since we don't load one, we must. */
+        display: block;
+        padding: 0.8em 1em;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: rgba(38, 38, 42, 0.03);
+        max-height: 420px;
+        overflow: auto; /* long lines scroll instead of escaping */
+        white-space: pre;
+        line-height: 1.45;
+      }
+
+      /* Syntax colours for code blocks. The highlight plugin tags
+         the code with class names like `hljs-keyword`; these rules
+         colour them. Deliberately quiet — four colours, not twelve,
+         in keeping with the "bw" highlighting the site uses. */
+      .reveal .hljs-comment {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .reveal .hljs-keyword {
+        color: var(--accent);
+      }
+      .reveal .hljs-string,
+      .reveal .hljs-number,
+      .reveal .hljs-literal {
+        color: #8a5a2b;
+      }
+      /* Built-ins (max, sum) are not language keywords, so they get
+         their own quieter tone rather than the keyword teal. */
+      .reveal .hljs-built_in {
+        color: #4a6b70;
+      }
+      .reveal .hljs-title,
+      .reveal .hljs-title.function_ {
+        font-weight: 600;
+      }
+
+      /* --- images ------------------------------------------- */
+      .reveal img {
+        margin: 0;
+        border: 0;
+        border-radius: 2px;
+        box-shadow: none;
+        background: none;
+      }
+
+      /* --- the furniture: arrows, progress bar, page number -- */
+      .reveal .progress {
+        color: var(--accent);
+        height: 3px;
+      }
+      .reveal .controls {
+        color: var(--accent);
+      }
+      .reveal .slide-number {
+        background: none;
+        color: var(--muted);
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 0.5em;
+      }
+
+      /* A dimmed line, handy for a footer or an aside on a slide.
+         Use it in markdown with:  <!-- .element: class="muted" --> */
+      .reveal .muted {
+        color: var(--muted);
+      }
+
+      /* Every slide is the full 700px tall, rather than only as tall
+         as its content. That gives the down-hint below a fixed floor
+         to sit on. (.stack, the wrapper around a column of downward
+         slides, needs it too, so the slides inside can be full height.) */
+      .reveal .slides > section,
+      .reveal .slides > section > section {
+        height: 100%;
+        box-sizing: border-box;
+      }
+
+      /* The hint on a slide that has slides below it (press the
+         down arrow to see them). It is drawn like a footnote, at the
+         bottom of the slide: a short rule above, a teal arrow, then
+         the line itself. The
+         rule is a 90px-wide, 1px-tall background stripe, and the
+         arrow is added by ::before, so neither is typed in the
+         markdown. Write the hint as a line of HTML:
+           <p class="down-hint"><em>Title of the side path</em> · two slides below</p>
+         The <em> title comes out in italics, a shade darker. (The
+         usual <!-- .element: --> comment won't do here: it would
+         attach to the <em>, not to the whole line.) */
+      .reveal .down-hint {
+        position: absolute; /* pinned to the bottom of the slide, */
+        left: 0; /* like a footnote, wherever the content ends */
+        bottom: 0;
+        margin: 0;
+        padding-top: 0.5em;
+        background: linear-gradient(rgba(38, 38, 42, 0.3), rgba(38, 38, 42, 0.3)) top left / 90px 1px no-repeat;
+        font-size: 0.67em;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .reveal .down-hint::before {
+        content: "↓";
+        color: var(--accent);
+        margin-right: 0.35em;
+      }
+      .reveal .down-hint em {
+        color: #4a4a50;
+      }
+
+      /* Crossing a term out with an arrow to 0, like \cancelto in the
+         notes. KaTeX has no \cancelto, so it is built from parts:
+           \htmlClass{cancel-to}{\cancel{...}}^{\htmlClass{cancel-num}{0}}
+         \cancel draws a diagonal line over the term (an SVG <line>,
+         bottom-left to top-right). marker-end puts an arrowhead on
+         its end; the arrowhead's shape is the <marker> defined once,
+         just inside <body>. The ^{0} sits at the arrow's tip.
+
+         Both parts stay hidden until an empty fragment on the same
+         slide,
+           <div class="fragment show-zeros" data-fragment-index="3"></div>
+         becomes visible. Then the line is uncovered from left to
+         right, so it looks drawn, and the 0 fades in at the tip.
+         Anything also tagged "later" waits for the first to finish. */
+      .reveal .cancel-to svg {
+        overflow: visible; /* the arrowhead pokes past the corner */
+        clip-path: inset(-12px calc(100% + 12px) -12px -12px);
+      }
+      .reveal .cancel-to line {
+        stroke: var(--ink);
+        marker-end: url(#cancel-arrow);
+      }
+      .reveal .cancel-num {
+        opacity: 0;
+        position: relative; /* nudged up and right, clear of the */
+        left: 0.4em; /* arrowhead, without moving anything else */
+        top: -0.2em;
+      }
+      .reveal section:has(.show-zeros.visible) .cancel-to svg {
+        clip-path: inset(-12px -12px -12px -12px);
+        transition: clip-path 0.5s ease-in-out;
+      }
+      .reveal section:has(.show-zeros.visible) .cancel-num {
+        opacity: 1;
+        transition: opacity 0.3s 0.5s;
+      }
+      .reveal section:has(.show-zeros.visible) .cancel-to.later svg {
+        transition-delay: 0.8s;
+      }
+      .reveal section:has(.show-zeros.visible) .cancel-num.later {
+        transition-delay: 1.3s;
+      }
+
+      /* The section label: the faint line above a slide's title
+         naming the part of the talk it belongs to. Each slide sets
+         its own text with a data-section="..." comment in the
+         markdown; this rule prints that text before the title.
+
+         It applies to EVERY slide, labelled or not. A slide without
+         a label gets an empty line of the same height, so its title
+         still lands in the same place as everyone else's. (.stack is
+         the invisible wrapper reveal.js puts around a column of
+         downward slides; it is not a slide, so it is left out.) */
+      .reveal .slides section:not(.stack)::before {
+        content: attr(data-section);
+        display: block;
+        min-height: 1.3em;
+        margin-bottom: 0.9em;
+        font-size: 0.45em;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* The contents slide. It appears before each section, with
+         that section's row highlighted (is-current) and the others
+         faded (is-faded). Only the highlighted row shows its one-line
+         summary; that is what lets a note with six sections fit.
+         Each row is a two-column grid: the number, then the text. */
+      .reveal .toc {
+        margin-top: 0.4em;
+      }
+      .reveal .toc-row {
+        display: grid;
+        grid-template-columns: 2.4em minmax(0, 1fr);
+        gap: 0.6em;
+        align-items: baseline;
+        padding: 0.32em 0;
+        border-top: 1px solid var(--line);
+      }
+      .reveal .toc-row:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .reveal .toc-num {
+        font-size: 1.25em;
+        line-height: 1;
+        color: var(--accent);
+      }
+      .reveal .toc-title {
+        font-size: 0.95em;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      .reveal .toc-sub {
+        margin-top: 0.2em;
+        font-size: 0.68em;
+        color: var(--muted);
+      }
+      .reveal .toc-row.is-faded {
+        opacity: 0.35;
+      }
+      .reveal .toc-row.is-faded .toc-sub {
+        display: none;
+      }
+
+      /* The title slide is the one slide that should not sit at the
+         top, so it is pushed down by hand. Mark a slide with
+           <!-- .slide: class="title-slide" -->
+         to get this. */
+      .reveal .slides section.title-slide {
+        padding-top: 170px;
+      }
+
+      /* Maths. KaTeX draws formulas at 1.21x the text size, which
+         looks oversized next to Newsreader and pushes long equations
+         off the slide. 1.05x keeps them readable without dominating. */
+      .reveal .katex {
+        font-size: 1.05em;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- The arrowhead used by the cancel-to arrows (see the CSS).
+         It is drawn nowhere by itself: CSS points at it by its id. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <marker id="cancel-arrow" viewBox="0 0 10 10" refX="8" refY="5"
+                markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0 0.5 L10 5 L0 9.5 z" fill="#26262a" />
+        </marker>
+      </defs>
+    </svg>
+
+    <div class="reveal">
+      <div class="slides">
+        <!-- ======================================================
+             The markdown plugin turns the markdown in the <textarea>
+             below into slides. The three rules it follows:
+
+               ---      on its own line = next slide (across)
+               --       on its own line = next slide (downwards)
+               Note:    everything after it = speaker notes
+
+             Those are set by the data-separator attributes here.
+             ====================================================== -->
+        <section
+          data-markdown
+          data-separator="^\r?\n---\r?\n$"
+          data-separator-vertical="^\r?\n--\r?\n$"
+          data-separator-notes="^Note:"
+        >
+          <textarea data-template>
+
+<!-- ======================================================= -->
+<!--                 YOUR SLIDES START HERE                  -->
+<!--        Everything below is ordinary markdown.           -->
+<!--                                                         -->
+<!--  HOW THIS DECK IS ORGANISED                             -->
+<!--  It follows the note's structure:                       -->
+<!--   - each ## heading of the note is a section, listed    -->
+<!--     on the Contents slide;                              -->
+<!--   - each collapsible <details> block of the note is a   -->
+<!--     stack of slides BELOW the slide it belongs to       -->
+<!--     (reached with the down arrow, skippable).           -->
+<!--                                                         -->
+<!--  THE SECTION LABEL. The faint line above a slide's      -->
+<!--  title comes from the comment at the top of that slide  -->
+<!--  which sets data-section="...". Change the text in the  -->
+<!--  quotes and the label changes. Leave the comment out    -->
+<!--  and the slide has no label.                            -->
+<!--                                                         -->
+<!--  THE CONTENTS SLIDES. One before each section, all     -->
+<!--  identical except which row says is-current (the rest  -->
+<!--  say is-faded). To add a section, add a row to every   -->
+<!--  contents slide and one more contents slide before it. -->
+<!--  Keep each row on one line, with no blank lines inside -->
+<!--  the <div class="toc"> block.                          -->
+<!--                                                         -->
+<!--  ONE RULE FOR MATHS. Put every display equation inside  -->
+<!--  a <div class="eq"> ... </div>, with no blank line in   -->
+<!--  between. Without the div, the markdown step reads      -->
+<!--  \\ and \, as escape characters and deletes the         -->
+<!--  backslash, so multi-line equations collapse onto one   -->
+<!--  line. Inside an HTML tag, markdown leaves text alone.  -->
+<!--                                                         -->
+<!--  <div class="eq fragment"> makes the equation appear    -->
+<!--  on the next keypress instead of straight away.         -->
+<!--                                                         -->
+<!--  Inline $...$ maths is fine without a div, as long as   -->
+<!--  it avoids \\ \, \{ and \}. Write < as \lt.             -->
+<!-- ======================================================= -->
+
+<!-- .slide: class="title-slide" -->
+
+# Vanilla Policy Gradient
+
+Policy gradient without any bells and whistles.
+
+<small>RL reading group · written up at [/notes/rl/vanilla-policy-gradient/](/notes/rl/vanilla-policy-gradient/)</small>
+
+Note:
+Right arrow follows the argument. Down arrow, where a slide offers it, opens
+the derivations that are collapsed in the note. Skip them if time is short.
+
+---
+
+## Contents
+
+<div class="toc">
+<div class="toc-row is-current"><span class="toc-num">01</span><div><div class="toc-title">Problem Setup</div><div class="toc-sub">A policy, a trajectory, and the return we want to maximise</div></div></div>
+<div class="toc-row is-faded"><span class="toc-num">02</span><div><div class="toc-title">Derivation</div><div class="toc-sub">From the objective to the policy gradient, via the log-derivative trick</div></div></div>
+<div class="toc-row is-faded"><span class="toc-num">03</span><div><div class="toc-title">Vanilla Policy Gradient</div><div class="toc-sub">Two fixes for the variance, then the algorithm</div></div></div>
+</div>
+
+---
+
+<!-- .slide: data-section="Problem Setup" -->
+
+## The pieces
+
+<ul>
+<li class="fragment"><strong>State</strong> $s_t$: what the agent sees at step $t$.</li>
+<li class="fragment"><strong>Action</strong> $a_t$: what the agent does.</li>
+<li class="fragment"><strong>Policy</strong> $\pi_\theta(a_t \mid s_t)$: a network that maps a state to a distribution over actions.</li>
+<li class="fragment"><strong>Trajectory</strong> $\tau = (s_0, a_0, \ldots, s_T)$: one run of the policy.</li>
+<li class="fragment"><strong>Return</strong> $R(\tau)$: the rewards $r_t$, discounted by $\gamma$ between 0 and 1.</li>
+</ul>
+
+<div class="eq fragment">
+$$
+R(\tau) = \sum_{t=0}^{T-1} \gamma^t r_t
+$$
+</div>
+
+---
+
+<!-- .slide: data-section="Problem Setup" -->
+
+## Objective
+
+We want the $\theta$ that maximises the following objective:
+
+<div class="eq">
+$$
+J(\theta) = \mathbb{E}_{\tau \sim p_\theta}\left[R(\tau)\right]
+$$
+</div>
+
+- $p_\theta(\tau)$ is the probability of seeing trajectory $\tau$ when we run $\pi_\theta$. <!-- .element: class="fragment" -->
+- $J(\theta)$ is the average return over many runs of the policy. <!-- .element: class="fragment" -->
+- $R(\tau)$ itself does not depend on $\theta$. Changing $\theta$ only changes which trajectories are likely. <!-- .element: class="fragment" -->
+
+---
+
+## Contents
+
+<div class="toc">
+<div class="toc-row is-faded"><span class="toc-num">01</span><div><div class="toc-title">Problem Setup</div><div class="toc-sub">A policy, a trajectory, and the return we want to maximise</div></div></div>
+<div class="toc-row is-current"><span class="toc-num">02</span><div><div class="toc-title">Derivation</div><div class="toc-sub">From the objective to the policy gradient, via the log-derivative trick</div></div></div>
+<div class="toc-row is-faded"><span class="toc-num">03</span><div><div class="toc-title">Vanilla Policy Gradient</div><div class="toc-sub">Two fixes for the variance, then the algorithm</div></div></div>
+</div>
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## Our Goal
+
+We want to learn policy parameters $\theta$ using gradient ascent.
+
+<div class="eq">
+  $$
+  \theta \leftarrow \theta + \alpha \nabla_\theta J(\theta)
+  $$
+</div>
+
+- Here $\alpha$ is the learning rate.
+
+So, our immediate goal is to find $\nabla_\theta J(\theta)$. <!-- .element: class="fragment" -->
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## The objective as an integral
+
+Write the expectation out over every possible trajectory:
+
+<div class="eq">
+$$
+J(\theta) = \int_\tau p_\theta(\tau)\, R(\tau)\, d\tau
+$$
+</div>
+
+Where $p_\theta(\tau)$ can be factorised as: <!-- .element: class="fragment" data-fragment-index="1" -->
+
+<div class="eq fragment" data-fragment-index="1">
+$$
+p_\theta(\tau) =
+\underbrace{d_0(s_0)}_{\text{environment}}
+\prod_{t=0}^{T-1}
+\underbrace{\pi_\theta(a_t \mid s_t)}_{\text{policy}}
+\,
+\underbrace{p(s_{t+1} \mid s_t, a_t)}_{\text{environment}}
+$$
+</div>
+
+- $d_0$ picks the start state, $p(s_{t+1} \mid s_t, a_t)$ is how the world responds. <!-- .element: class="fragment" data-fragment-index="2" -->
+
+Note:
+Point at the labels. Only the middle factor depends on theta. That is the whole
+reason the method works, and it comes back when the environment drops out.
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## Gradient of the Objective
+
+Differentiating the objective gives us:
+
+<div class="eq">
+$$
+\nabla_\theta J(\theta) = \int_\tau \nabla_\theta p_\theta(\tau)\, R(\tau)\, d\tau
+$$
+</div>
+
+- This gives us the gradient. <!-- .element: class="fragment" -->
+- But it is intractable. <!-- .element: class="fragment" -->
+
+
+<p class="down-hint fragment"><em>Why is direct gradient computation intractable?</em> · 2 slides</p>
+
+--
+
+<!-- .slide: data-section="Derivation › Why is direct gradient computation intractable?" -->
+
+### Calculating $J(\theta)$ is also intractable
+
+To evaluate the integral analytically:
+
+- We would need to account for every possible trajectory. <!-- .element: class="fragment" -->
+- In discrete spaces, the number of possible trajectories grows exponentially with the episode length $T$. <!-- .element: class="fragment" -->
+- In continuous spaces, the integral spans an infinite space of possible trajectories. <!-- .element: class="fragment" -->
+
+--
+
+<!-- .slide: data-section="Derivation › Why is direct gradient computation intractable?" -->
+
+### Estimating the objective by sampling
+
+Instead of accounting for every possible trajectory, we can sample a finite number of trajectories from the policy.
+
+<div class="eq">
+$$
+\tau_1,\tau_2,\ldots,\tau_N \sim p_\theta(\tau)
+$$
+</div>
+
+And then estimate the expected return using their average: <!-- .element: class="fragment" data-fragment-index="1" -->
+
+<div class="eq fragment" data-fragment-index="1">
+$$
+\boxed{
+J(\theta) \approx \frac{1}{N}\sum_{i=1}^{N}R(\tau_i)
+}
+$$
+</div>
+
+This is a Monte Carlo estimate of the objective. <!-- .element: class="fragment" data-fragment-index="2" -->
+
+--
+
+<!-- .slide: data-section="Derivation › Why is direct gradient computation intractable?" -->
+
+### The gradient can't be sampled
+
+In the gradient, each trajectory is weighted by $\nabla_\theta p_\theta(\tau)$.
+That can be negative, and it integrates to zero:
+
+<div class="eq">
+$$
+\int_\tau \nabla_\theta p_\theta(\tau)\, d\tau
+= \nabla_\theta \int_\tau p_\theta(\tau)\, d\tau
+= \nabla_\theta 1 = 0
+$$
+</div>
+
+So there is nothing to sample from. What we want is the gradient as an
+expectation under $p_\theta$: <!-- .element: class="fragment" data-fragment-index="1" -->
+
+<div class="eq fragment" data-fragment-index="1">
+$$
+\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim p_\theta}\left[g(\tau)\right]
+\approx \frac{1}{N} \sum_{i=1}^{N} g(\tau_i)
+$$
+</div>
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## Applying log-derivative trick
+
+By the chain rule:
+
+<div class="eq">
+$$
+\begin{aligned}
+\nabla_\theta \log p_\theta(\tau) &= \frac{\nabla_\theta p_\theta(\tau)}{p_\theta(\tau)} \\
+\Longrightarrow\quad \nabla_\theta p_\theta(\tau) &= p_\theta(\tau)\, \nabla_\theta \log p_\theta(\tau)
+\end{aligned}
+$$
+</div>
+
+Substitute into the gradient: <!-- .element: class="fragment" data-fragment-index="1" -->
+
+<div class="eq fragment" data-fragment-index="1">
+$$
+\begin{aligned}
+\nabla_\theta J(\theta)
+&= \int_\tau p_\theta(\tau)\, \nabla_\theta \log p_\theta(\tau)\, R(\tau)\, d\tau \\
+&= \mathbb{E}_{\tau \sim p_\theta}\left[\nabla_\theta \log p_\theta(\tau)\, R(\tau)\right]
+\end{aligned}
+$$
+</div>
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## Now we can sample it
+
+<div class="eq">
+$$
+\nabla_\theta J(\theta)
+\approx \frac{1}{N} \sum_{i=1}^{N} \nabla_\theta \log p_\theta(\tau_i)\, R(\tau_i),
+\qquad \tau_i \sim p_\theta
+$$
+</div>
+
+One problem remains. <!-- .element: class="fragment" -->
+
+$p_\theta(\tau)$ contains the environment's transitions $p(s_{t+1} \mid s_t, a_t)$,
+which we usually don't know. <!-- .element: class="fragment" -->
+
+Actually ... <!-- .element: class="fragment" -->
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## Factorising $p_\theta(\tau)$
+
+$p_\theta(\tau)$ is a product, so its log is a sum:
+
+<div class="eq fragment" data-fragment-index="1">
+$$
+\begin{aligned}
+\nabla_\theta \log p_\theta(\tau) ={}&
+\htmlClass{cancel-to}{\cancel{\nabla_\theta \log d_0(s_0)}}^{\htmlClass{cancel-num}{0}}
++ \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \\
+&+ \sum_{t=0}^{T-1} \htmlClass{cancel-to later}{\cancel{\nabla_\theta \log p(s_{t+1} \mid s_t, a_t)}}^{\htmlClass{cancel-num later}{0}}
+\end{aligned}
+$$
+</div>
+
+Only the policy is parameterised by $\theta$, so the gradients of the $d_0(s_0)$ and $p(s_{t+1} \mid s_t, a_t)$ terms vanish. <!-- .element: class="fragment" data-fragment-index="2" -->
+
+<div class="fragment show-zeros" data-fragment-index="3"></div>
+
+Note:
+The step skipped here: log p = log d_0 + sum over t of [log pi + log p(s'|s,a)].
+Write it on the board if anyone wants it.
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## Policy Gradient is Model-Free
+
+<div class="eq">
+$$
+\nabla_\theta \log p_\theta(\tau) = \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t)
+$$
+</div>
+
+- We only need the log-probabilities the policy gave to the actions it actually took. <!-- .element: class="fragment" -->
+- We can compute those, because the policy is our own network. <!-- .element: class="fragment" -->
+- So we never need a model of the environment's dynamics. This is why policy gradient is called model-free. <!-- .element: class="fragment" -->
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## The policy gradient
+
+Putting everything together, we get the policy gradient:
+
+<div class="eq">
+$$
+\boxed{
+\nabla_\theta J(\theta) =
+\mathbb{E}_{\tau \sim p_\theta}\left[ \left( \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \right) R(\tau) \right]
+}
+$$
+</div>
+
+We have transformed an integral over all possible trajectories into an expectation that we can estimate by sampling. <!-- .element: class="fragment" -->
+
+---
+
+<!-- .slide: data-section="Derivation" -->
+
+## Estimating the policy gradient
+
+We can approximate the expectation using $N$ sampled trajectories:
+
+<div class="eq">
+$$
+\boxed{
+\hat{g} =
+\frac{1}{N}\sum_{i=1}^{N}
+\left(
+\sum_{t=0}^{T-1}
+\nabla_\theta \log \pi_\theta(a_t^{(i)} \mid s_t^{(i)})
+\right)
+R(\tau_i)
+}
+$$
+$$
+\tau_1, \tau_2, ... \tau_N \sim p_\theta
+$$
+</div>
+
+It is important to note that the estimate for the gradient is unbiased and noisy.
+
+
+<p class="down-hint"><em>More details on the bias and variance of the gradient estimate?</em> · 9 slides below</p>
+
+Note:
+A question worth putting to the room: if every return is positive, every action
+that was taken gets pushed up, just by different amounts. Is that a problem?
+It doesn't bias anything, but it is a source of noise. That sets up the
+baseline later.
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### How good is the estimate?
+
+In practice we average over $N$ trajectories:
+
+<div class="eq">
+$$
+\hat{g} = \frac{1}{N}\sum_{i=1}^{N} g(\tau_i),
+\qquad
+g(\tau) = \left(\sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t)\right) R(\tau)
+$$
+</div>
+
+- **Unbiased:** $\mathbb{E}[\hat{g}] = \nabla_\theta J(\theta)$, for any $N$. <!-- .element: class="fragment" -->
+- **Variance falls as $1/N$:** $\mathrm{Var}[\hat{g}] = \mathrm{Var}[g(\tau)] / N$. <!-- .element: class="fragment" -->
+- But the variance of a single $g(\tau)$ can be large. Why? <!-- .element: class="fragment" -->
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### Bias
+
+<div class="eq">
+$$
+\begin{aligned}
+\mathbb{E}[\hat{g}]
+&= \mathbb{E}\left[\frac{1}{N}\sum_{i=1}^{N}g(\tau_i)\right]
+= \frac{1}{N}\sum_{i=1}^{N}\mathbb{E}[g(\tau_i)] \\
+&= \mathbb{E}_{\tau\sim p_\theta}[g(\tau)]
+= \nabla_\theta J(\theta)
+\end{aligned}
+$$
+</div>
+
+Linearity of expectation, then every trajectory comes from the same distribution.
+
+This needs the trajectories to come from the **current** policy. Reusing
+trajectories from an older one changes the distribution and introduces bias.
+Importance sampling corrects for that, which is where PPO comes in.
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### Variance of the average
+
+For independent trajectories:
+
+<div class="eq">
+$$
+\begin{aligned}
+\mathrm{Var}[\hat{g}]
+&= \mathrm{Var}\left[\frac{1}{N}\sum_{i=1}^{N}g(\tau_i)\right] \\
+&= \frac{1}{N^2}\sum_{i=1}^{N}\mathrm{Var}[g(\tau_i)]
+= \frac{1}{N}\mathrm{Var}[g(\tau)]
+\end{aligned}
+$$
+</div>
+
+More trajectories help. But that leaves the size of $\mathrm{Var}[g(\tau)]$ itself.
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### The score has zero mean
+
+Take one component of the gradient, for a parameter $\theta_k$:
+
+<div class="eq">
+$$
+\ell_t = \frac{\partial}{\partial\theta_k}\log\pi_\theta(a_t\mid s_t),
+\qquad
+S = \sum_{t=0}^{T-1}\ell_t,
+\qquad
+g(\tau) = S\,R(\tau)
+$$
+</div>
+
+Given the history $h_t$ up to state $s_t$:
+
+<div class="eq">
+$$
+\begin{aligned}
+\mathbb{E}[\ell_t\mid h_t]
+&= \sum_a \pi_\theta(a\mid s_t)\frac{\partial}{\partial\theta_k}\log\pi_\theta(a\mid s_t) \\
+&= \frac{\partial}{\partial\theta_k}\sum_a \pi_\theta(a\mid s_t)
+= \frac{\partial}{\partial\theta_k}1 = 0
+\end{aligned}
+$$
+</div>
+
+Note:
+The middle step is the log-derivative trick run backwards: pi times d log pi
+is d pi. Then the sum of probabilities is 1, a constant.
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### Three sources of variance
+
+1. It **grows with episode length**, even when the true gradient is zero.
+2. It **depends on an arbitrary offset** in the returns, one that doesn't change the expected gradient.
+3. Actions are **credited with rewards from before they happened**.
+
+The next three slides take them in turn. <!-- .element: class="muted" -->
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### 1. Variance grows with episode length
+
+If every return is the same, $R(\tau) = c$, the true gradient is zero:
+
+<div class="eq">
+$$
+\mathbb{E}[g(\tau)] = c\sum_t\mathbb{E}[\ell_t] = 0
+$$
+</div>
+
+But the variance is not:
+
+<div class="eq">
+$$
+\mathrm{Var}[g(\tau)] = \mathbb{E}[g(\tau)^2]
+= c^2\,\mathbb{E}\left[\left(\sum_t\ell_t\right)^2\right]
+= c^2\sum_t\mathbb{E}[\ell_t^2]
+$$
+</div>
+
+The cross terms vanish by the zero-mean fact. What's left is $T$ non-negative terms.
+
+Note:
+Cross terms: for t before t', l_t is known given h_t', and the score at t' has
+zero mean given h_t'. So each cross term has expectation zero.
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### 2. Variance depends on arbitrary offsets
+
+Adding a constant $c$ to every return leaves the expected gradient alone:
+
+<div class="eq">
+$$
+\mathbb{E}[S(R+c)] = \mathbb{E}[SR] + c\,\mathbb{E}[S] = \mathbb{E}[SR]
+$$
+</div>
+
+But it changes the variance:
+
+<div class="eq">
+$$
+\mathrm{Var}[S(R+c)] = \mathrm{Var}[SR] + 2c\,\mathbb{E}[S^2R] + c^2\,\mathbb{E}[S^2]
+$$
+</div>
+
+So we are free to subtract a well-chosen constant: a **baseline**.
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### 3. Credit for past rewards
+
+Write the return as a sum of rewards, and the estimate pairs every action with every reward:
+
+<div class="eq">
+$$
+R(\tau)=\sum_{t'=0}^{T-1}\gamma^{t'}r_{t'}
+\qquad\Longrightarrow\qquad
+g(\tau)=\sum_t\sum_{t'}\gamma^{t'}\ell_t\, r_{t'}
+$$
+</div>
+
+For $t' \lt t$, the reward $r_{t'}$ is already part of the history $h_t$:
+
+<div class="eq">
+$$
+\mathbb{E}[\ell_t\, r_{t'}] = \mathbb{E}\big[r_{t'}\,\mathbb{E}[\ell_t\mid h_t]\big] = 0
+$$
+</div>
+
+These terms add variance and nothing else. Dropping them gives **reward-to-go**.
+
+--
+
+<!-- .slide: data-section="Derivation › Bias and variance of the gradient estimate" -->
+
+### In short
+
+- The policy gradient estimate is **unbiased**, for any number of trajectories.
+- Individual estimates can have **high variance**.
+- Subtracting a **baseline** and using **reward-to-go** remove unnecessary variation while keeping the expected gradient the same.
+
+Right arrow to continue. <!-- .element: class="muted" -->
+
+---
+
+## Contents
+
+<div class="toc">
+<div class="toc-row is-faded"><span class="toc-num">01</span><div><div class="toc-title">Problem Setup</div><div class="toc-sub">A policy, a trajectory, and the return we want to maximise</div></div></div>
+<div class="toc-row is-faded"><span class="toc-num">02</span><div><div class="toc-title">Derivation</div><div class="toc-sub">From the objective to the policy gradient, via the log-derivative trick</div></div></div>
+<div class="toc-row is-current"><span class="toc-num">03</span><div><div class="toc-title">Vanilla Policy Gradient</div><div class="toc-sub">Two fixes for the variance, then the algorithm</div></div></div>
+</div>
+
+---
+
+<!-- .slide: data-section="Vanilla Policy Gradient" -->
+
+## Fix 1: reward-to-go
+
+Weight each action only by the rewards from that step onwards:
+
+<div class="eq">
+$$
+G_t = \sum_{t'=t}^{T-1}\gamma^{t'-t}r_{t'}
+$$
+</div>
+
+The terms we drop pair an action with a reward that came before it. They are
+zero in expectation, so removing them costs no bias.
+
+---
+
+<!-- .slide: data-section="Vanilla Policy Gradient" -->
+
+## Fix 2: subtract a baseline
+
+<div class="eq">
+$$
+\hat{g} =
+\frac{1}{N}\sum_{i=1}^{N}
+\sum_{t=0}^{T-1}
+\nabla_\theta \log \pi_\theta\big(a_t^{(i)}\mid s_t^{(i)}\big)
+\left(G_t^{(i)}-b\right)
+$$
+</div>
+
+A constant $b$ doesn't change the expected gradient, but a good one reduces the variance.
+
+How to choose $b$ is the next note. <!-- .element: class="muted" -->
+
+---
+
+<!-- .slide: data-section="Vanilla Policy Gradient" -->
+
+## The algorithm
+
+Repeat:
+
+1. Sample $N$ trajectories with the current policy $\pi_\theta$.
+2. Compute the reward-to-go $G_t$ at every step.
+3. Estimate $\hat{g}$.
+4. Update: $\theta \leftarrow \theta + \alpha \hat{g}$.
+
+No value function. No model of the environment. The policy is updated directly
+from sampled experience. <!-- .element: class="fragment" -->
+
+<p class="down-hint"><em>In code</em> · one slide below</p>
+
+--
+
+<!-- .slide: data-section="Vanilla Policy Gradient › In code" -->
+
+### One update in PyTorch
+
+```python
+# One update, given N sampled trajectories flattened into steps.
+# policy(states) returns a torch.distributions object.
+logp = policy(states).log_prob(actions)  # log π_θ(a_t | s_t)
+loss = -(logp * (G - b)).sum() / N       # minus: optimisers minimise
+
+optimizer.zero_grad()
+loss.backward()                          # the gradient of loss is -ĝ
+optimizer.step()
+```
+
+The value of `loss` means nothing on its own. Only its gradient does.
+
+Note:
+This slide is not in the note. It is here because the step from the maths to
+an autograd loss is the bit people usually ask about. G and b come from
+rewards, so no gradient flows through them.
+
+---
+
+## Summary
+
+- **The policy gradient**, from the log-derivative trick. The environment drops out.
+- **It is unbiased but noisy.** The noise grows with episode length, depends on reward offsets, and includes credit for past rewards.
+- **Reward-to-go and a baseline** cut the noise without adding bias.
+
+Next: **Baselines**. How to choose $b$: REINFORCE, actor-critic and RLOO.
+
+---
+
+## For discussion
+
+- Why can we estimate $J(\theta)$ by sampling, but not $\nabla_\theta J(\theta)$ in its first form?
+- Where exactly did we use that the policy is ours and the environment isn't?
+- If every return is positive, what does one step do to the actions taken? Does it matter?
+- Reward-to-go throws terms away. Why doesn't that bias the estimate?
+
+<!-- ======================================================= -->
+<!--                  YOUR SLIDES END HERE                   -->
+<!-- ======================================================= -->
+          </textarea>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         Starting reveal.js.
+
+         Four plugins are loaded as plain <script> tags. Each adds
+         one capability, and each is optional — delete the script
+         tag and the matching name in `plugins: [...]` below to drop
+         it.
+
+           markdown   writes slides as markdown (keep this one)
+           highlight  colours code blocks
+           math       renders the LaTeX
+           notes      the speaker view you get with S
+         ========================================================== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/math.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/notes.min.js"></script>
+
+    <script>
+      Reveal.initialize({
+        // The slide is drawn at this size and then scaled to fit
+        // whatever window it's in, so text never reflows mid-talk.
+        width: 1100,
+        height: 700,
+        margin: 0.08,
+
+        slideNumber: "c/t", // "3/12" in the corner; false to hide
+        hash: true, // each slide gets its own URL
+        transition: "fade", // none / fade / slide / convex / zoom
+        transitionSpeed: "fast",
+
+        // false = every slide starts at the top, so titles and labels
+        // stay in the same place from slide to slide. reveal.js's
+        // default (true) centres each slide vertically, which makes a
+        // short slide's title sit lower than a long slide's.
+        center: false,
+
+        // Settings for the maths plugin. Pinned, like the library.
+        katex: {
+          version: "0.19.1",
+          // Lets an equation tag one of its parts with a CSS class,
+          // written \htmlClass{name}{...}. KaTeX turns this off by
+          // default; this allows that one command and nothing else.
+          // The Factorising slide uses it for its cancel-to arrows.
+          trust: (context) => context.command === "\\htmlClass",
+          strict: false,
+        },
+
+        plugins: [RevealMarkdown, RevealHighlight, RevealMath.KaTeX, RevealNotes],
+      });
+    </script>
+  </body>
+</html>
