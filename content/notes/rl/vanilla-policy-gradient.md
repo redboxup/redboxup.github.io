@@ -4,6 +4,7 @@ blurb: "Policy gradient without any bells and whistles."
 kind: derivation
 math: true
 confidence: shaky
+slides: /slides/rl-vanilla-policy-gradient/
 ---
 
 ## Problem Setup
@@ -205,9 +206,9 @@ $$
 \begin{equation}
 \begin{split}
 \nabla_\theta \log p_\theta(\tau) ={}&
-\underbrace{\nabla_\theta \log d_0(s_0)}_{=\,0} \\
+\cancelto{0}{\nabla_\theta \log d_0(s_0)} \\
 &+ \sum_{t=0}^{T-1} \Big[ \nabla_\theta \log \pi_\theta(a_t \mid s_t) +
-\underbrace{\nabla_\theta \log p(s_{t+1} \mid s_t, a_t)}_{=\,0} \Big].
+\cancelto{0}{\nabla_\theta \log p(s_{t+1} \mid s_t, a_t)} \Big].
 \end{split}
 \label{eq:grad_log_traj_terms}
 \end{equation}
