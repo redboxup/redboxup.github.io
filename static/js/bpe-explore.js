@@ -390,7 +390,7 @@
       const short = where("estimate", (r) => r && !r.est);  // a measured value (memory, pretokenising) from a 20-merge run
       // peak memory: say when lines hide under each other, from the data (within 1% from some size up)
       let overlap = "";
-      const trio = vis.filter((s) => ["par", "incr", "old"].includes(s.id));
+      const trio = vis.filter((s) => ["par", "incr", "old", "fixed"].includes(s.id));
       if (st.m === "peak" && trio.length > 1) {
         const same = sizes.map((sz) => { const v = trio.map((s) => value(s, sz)?.v); return v.every((x) => x != null) && Math.max(...v) / Math.min(...v) < 1.01; });
         const from = same.lastIndexOf(false) + 1;
@@ -445,7 +445,7 @@
       list.forEach((r, i) => {
         const y = fr.y0 + i * rh + 6;
         const name = r.label + (r.kind === "estimate" ? " (est.)" : "");
-        T(svg, fr.x0 - 10, y + 15, W < 480 ? name.replace("optimalbpe (old heap)", "old heap") : name, "rl", "end");
+        T(svg, fr.x0 - 10, y + 15, W < 480 ? shortName(name) : name, "rl", "end");
         if (r.kind === "failed") { T(svg, fr.x0 + 6, y + 15, "run failed", "nm"); return; }
         const tot = (r.pretok || 0) + (r.merge || 0) + (r.other || 0);
         const segs = PH.map(([cls, key, nm]) => [cls, r[key] || 0, nm]).filter((s) => s[1] > 0);
@@ -586,7 +586,7 @@
         L.xs.forEach((x, i) => { if (x >= z0 - (z1 - z0) * 0.02 && x <= z1 + (z1 - z0) * 0.02) pts.push(`${rd(xsc(x))},${rd(ysc(ylog ? Math.max(L.ys[i], FLOOR) : L.ys[i]))}`); });
         if (pts.length > 1) S("path", { d: `M${pts.join("L")}`, class: `c-${L.s.id}`, fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linejoin": "round", "data-series": L.s.id }, pg);
       }
-      // heap rebuilds of the old heap, as ticks along the top
+      // heap rebuilds (of whichever series logged them), as ticks along the top
       const rbS = shown.find((s) => s.rb && s.rb.length);
       if (rbS && st.view !== "share") {
         const tg = S("g", { class: `c-${rbS.id}` }, pg);
@@ -615,7 +615,7 @@
           rows.push({ v, swatch: `c-${L.s.id}`, label: L.s.label, value: st.view === "share" ? FMT.pct(v) : st.view === "per" ? `${FMT.dur(v)} per merge` : FMT.dur(v) });
         });
         rows.sort((a, b) => b.v - a.v);
-        const rb = rbS && rbS.rb.includes(kk) ? [{ text: "this merge paid for a heap rebuild (old heap)", cls: "s" }] : [];
+        const rb = rbS && rbS.rb.includes(kk) ? [{ text: `this merge paid for a heap rebuild (${shortName(rbS.label)})`, cls: "s" }] : [];
         return { x: xsc(kk), dots, lines: [{ text: `merge ${FMT.int(kk)} · vocab ${FMT.int(kk + 257)}`, cls: "h" }, { text: mergeNote(cur, i), cls: "s" }, ...rb, ...rows] };
       });
       // drag across the plot to zoom in on those merges
@@ -666,7 +666,7 @@
     const tiles = H("div", { class: "tiles" });
     plot.before(tiles);
     ctl.append(
-      seg("Implementation", list.map((e) => [e.id, e.label.replace("optimalbpe (old heap)", "old heap")]), st.id, (v) => { st.id = v; redraw(); }),
+      seg("Implementation", list.map((e) => [e.id, shortName(e.label)]), st.id, (v) => { st.id = v; redraw(); }),
       seg("Measure", [[false, "Resident memory"], [true, "Python heap"]], st.heap, (v) => { st.heap = v; redraw(); }),
       check("workers", st.workers, (v) => { st.workers = v; redraw(); }),
     );
@@ -733,6 +733,7 @@
     const t1 = rows.find((r) => r.w === 1).pretok;
     const c = t1 / chunks; // the model: every chunk takes the same time
     const st = { w: +(root.dataset.w || 16) };
+    const sid = root.dataset.series || "old", heap = root.dataset.heap || "old heap";
     const { ctl, legend, plot, note } = shell(root);
     const tiles = H("div", { class: "tiles" });
     const lanes = H("div", { class: "plot lanes" });
@@ -742,7 +743,7 @@
     const range = H("input", { type: "range", id, min: 1, max: maxW, step: 1, value: st.w, "aria-label": "workers" });
     range.addEventListener("input", () => { st.w = +range.value; redraw(); redrawLanes(); });
     ctl.append(H("span", { class: "grp" }, H("label", { class: "lab", for: id, text: "Workers" }), range, out));
-    legend.append(legendItem("c-old", "measured (old heap runs)", "dot"), legendItem("c-muted", "model: rounds of chunks", "line"), legendItem("c-muted", "ideal: n workers, n times faster", "dash"));
+    legend.append(legendItem(`c-${sid}`, `measured (${heap} runs)`, "dot"), legendItem("c-muted", "model: rounds of chunks", "line"), legendItem("c-muted", "ideal: n workers, n times faster", "dash"));
     const rounds = (w) => Math.ceil(chunks / w);
     function tile(k, v, d) { return H("div", { class: "tile" }, H("div", { class: "k", text: k }), H("div", { class: "v", text: v }), d ? H("div", { class: "d", text: d }) : null); }
 
@@ -765,7 +766,7 @@
         for (let l = 0; l < w; l++) {
           const k = r * w + l;
           const x = xs(r) + 1, y = fr.y0 + l * laneH, ww = xs(r + 1) - xs(r) - 2, hh = laneH - gap;
-          if (k < chunks) S("rect", { x: rd(x), y: rd(y), width: rd(ww), height: hh, rx: laneH >= 8 ? 2 : 0, class: "c-old", fill: "currentColor", "data-tip": `chunk ${k + 1} of ${chunks}|worker ${l + 1}, round ${r + 1}|${FMT.dur(c)} in the model` }, svg);
+          if (k < chunks) S("rect", { x: rd(x), y: rd(y), width: rd(ww), height: hh, rx: laneH >= 8 ? 2 : 0, class: `c-${sid}`, fill: "currentColor", "data-tip": `chunk ${k + 1} of ${chunks}|worker ${l + 1}, round ${r + 1}|${FMT.dur(c)} in the model` }, svg);
           else S("rect", { x: rd(x + 0.5), y: rd(y + 0.5), width: rd(ww - 1), height: Math.max(1, hh - 1), rx: laneH >= 8 ? 2 : 0, class: "idle", "data-tip": `worker ${l + 1}, round ${r + 1}|idle: no chunks left` }, svg);
         }
       }
@@ -795,7 +796,7 @@
       let d = "";
       for (let w = 1; w <= maxW; w++) { const y = ys(chunks / rounds(w)); d += `${w === 1 ? "M" : "L"}${rd(xs(w - 0.5))},${rd(y)}L${rd(xs(w + 0.5))},${rd(y)}`; }
       S("path", { d, class: "c-muted", fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, svg);
-      const sg = S("g", { class: "c-old" }, svg);
+      const sg = S("g", { class: `c-${sid}` }, svg);
       S("path", { d: `M${rows.map((r) => `${rd(xs(r.w))},${rd(ys(t1 / r.pretok))}`).join("L")}`, fill: "none", stroke: "currentColor", "stroke-width": 2 }, sg);
       for (const r of rows) S("circle", { cx: rd(xs(r.w)), cy: rd(ys(t1 / r.pretok)), r: 4.5, fill: "currentColor", stroke: "var(--surface)", "stroke-width": 2, "data-tip": `${r.w} worker${r.w > 1 ? "s" : ""}|pretokenise ${FMT.dur(r.pretok)}|${(t1 / r.pretok).toFixed(1)}× faster · model ${(chunks / rounds(r.w)).toFixed(1)}×` }, sg);
       S("line", { class: "xh-line", x1: rd(xs(st.w)), x2: rd(xs(st.w)), y1: fr.y0, y2: fr.y1 }, svg);
@@ -909,7 +910,7 @@
     const { ctl, legend, plot, note } = shell(root);
     const crumbs = H("div", { class: "crumbs" });
     plot.before(crumbs);
-    ctl.append(seg("Implementation", data.map((r) => [r.series, r.label.replace("optimalbpe (old heap)", "old heap")]), st.id, (v) => { st.id = v; st.path = []; redraw(); }));
+    ctl.append(seg("Implementation", data.map((r) => [r.series, shortName(r.label)]), st.id, (v) => { st.id = v; st.path = []; redraw(); }));
     const own = (n) => /\((cs336_basics|scripts)\//.test(n);
     const fname = (n) => n.replace(/ \(.*\)$/, "");
     const fsrc = (n) => { const m = n.match(/\((.*)\)$/); return m ? m[1] : ""; };
@@ -1037,6 +1038,9 @@
     }
     draw();
   };
+
+  // "optimalbpe (old heap)" -> "old heap", "optimalbpe (fixed)" -> "fixed heap", where space is short
+  function shortName(n) { return n.replace("optimalbpe (old heap)", "old heap").replace("optimalbpe (fixed)", "fixed heap"); }
 
   // ---- mounting --------------------------------------------------------------------
   const cache = {};

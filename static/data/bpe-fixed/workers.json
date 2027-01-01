@@ -1,0 +1,9 @@
+[
+{"w":1,"pretok":639.771,"merge":2.422,"other":0.177,"wall":642.37},
+{"w":2,"pretok":324.524,"merge":2.453,"other":0.143,"wall":327.12},
+{"w":4,"pretok":166.937,"merge":2.429,"other":0.154,"wall":169.52},
+{"w":8,"pretok":93.436,"merge":2.416,"other":0.148,"wall":96.0},
+{"w":16,"pretok":59.834,"merge":2.465,"other":0.171,"wall":62.47},
+{"w":18,"pretok":42.938,"merge":2.7,"other":0.172,"wall":45.81},
+{"w":32,"pretok":43.688,"merge":2.511,"other":0.181,"wall":46.38}
+]
