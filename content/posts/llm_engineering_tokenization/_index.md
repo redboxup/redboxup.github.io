@@ -21,7 +21,9 @@ order:
       - optimal-bpe
   - group: Appendix
     notes:
+      - heap-implementation
       - experiment-figures
+      - experiment-figures-fixed
 ---
 [this is draft will update a bit]
 Tokenisation is one of the fundamental building blocks of modern language models, yet the algorithms behind it are often treated as a black box.
